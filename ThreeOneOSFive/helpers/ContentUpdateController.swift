@@ -157,7 +157,7 @@ final class ContentUpdateController: ObservableObject {
             case .manifestInvalid:
                 integrityCompromised = true
                 errorMessage = error.localizedDescription
-                RuntimeGuard.rejectTamper()
+                log("content: manifest verification failed; refusing update without terminating app")
             default:
                 errorMessage = error.localizedDescription
             }
