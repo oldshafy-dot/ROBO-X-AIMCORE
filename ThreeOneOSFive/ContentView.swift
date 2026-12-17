@@ -175,8 +175,6 @@ struct ContentView: View {
             }
             .padding(.bottom, 10)
 
-            banner
-                .padding(.bottom, 14)
             VStack(spacing: 0) {
                 ForEach(availableGames) { game in
                     Button {
@@ -250,30 +248,9 @@ struct ContentView: View {
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(AppTheme.accent)
             }
-            banner
             functionList(items(for: game))
         }
     }
-
-    private var bannerResourceName: String {
-        switch Color.normalizedHex(accentHex) ?? AppTheme.defaultAccentHex {
-        case "#147BFF": return "banner-blue"
-        case "#FFD23F": return "banner-gold"
-        case "#FF8A1F": return "banner-orange"
-        case "#22C55E": return "banner-green"
-        default: return "banner-red"
-        }
-    }
-
-    private var banner: some View {
-        VitaBannerVideo(isPlaying: false, resourceName: bannerResourceName)
-            .id(bannerResourceName)
-            .frame(maxWidth: .infinity)
-            .frame(height: 180)
-            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .accessibilityLabel("ROBO banner")
-    }
-
 
     private func functionList(
         _ rows: [PatchLibraryItem],
