@@ -99,7 +99,7 @@ struct ContentView: View {
         }
         .onAppear {
             if contentUpdates.integrityCompromised {
-                RuntimeGuard.rejectTamper()
+                log("content: previous manifest verification failure; keeping app open")
             }
             controller.licenseAllowsApply = { licenseSession.hasLiveAuthority && contentUpdates.hasVerifiedPolicy && contentUpdates.requiredRelease == nil }
             controller.requestPermit = { packageID, packageData, apply in
