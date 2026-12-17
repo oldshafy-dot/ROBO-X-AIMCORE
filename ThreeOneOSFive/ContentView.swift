@@ -289,14 +289,6 @@ struct ContentView: View {
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    categoryChip("All", selected: selectedCategory == nil) {
-                        selectedCategory = nil
-                        selectedSubcategory = nil
-                    }
-                    categoryChip("No category", selected: selectedCategory == "__none__") {
-                        selectedCategory = "__none__"
-                        selectedSubcategory = nil
-                    }
                     ForEach(categories, id: \.self) { category in
                         categoryChip(category, selected: selectedCategory == category) {
                             selectedCategory = category
@@ -306,7 +298,7 @@ struct ContentView: View {
                 }
             }
 
-            if selectedCategory != nil && selectedCategory != "__none__" && !subcategories.isEmpty {
+            if let selectedCategory, !selectedCategory.isEmpty, !subcategories.isEmpty {
                 Text("SUBCATEGORIES")
                     .font(.system(size: 11, weight: .bold))
                     .tracking(1.0)
@@ -315,12 +307,6 @@ struct ContentView: View {
 
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
-                        categoryChip("All", selected: selectedSubcategory == nil) {
-                            selectedSubcategory = nil
-                        }
-                        categoryChip("No subcategory", selected: selectedSubcategory == "__none__") {
-                            selectedSubcategory = "__none__"
-                        }
                         ForEach(subcategories, id: \.self) { subcategory in
                             categoryChip(subcategory, selected: selectedSubcategory == subcategory) {
                                 selectedSubcategory = subcategory
