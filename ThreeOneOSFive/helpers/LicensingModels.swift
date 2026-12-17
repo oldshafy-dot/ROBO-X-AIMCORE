@@ -310,6 +310,17 @@ struct ContentReleaseManifest: Codable, Identifiable, Equatable {
         required = try container.decodeIfPresent(Bool.self, forKey: .required) ?? false
         packages = try container.decode([ContentPackageDescriptor].self, forKey: .packages)
     }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(product, forKey: .product)
+        try container.encode(releaseID, forKey: .releaseIDSnake)
+        try container.encode(version, forKey: .version)
+        try container.encodeIfPresent(name, forKey: .name)
+        try container.encodeIfPresent(description, forKey: .description)
+        try container.encode(required, forKey: .required)
+        try container.encode(packages, forKey: .packages)
+    }
 }
 
 struct ContentPackageDescriptor: Codable, Equatable {
@@ -351,6 +362,20 @@ struct ContentPackageDescriptor: Codable, Equatable {
         url = try container.decode(String.self, forKey: .url)
         sha256 = try container.decode(String.self, forKey: .sha256)
         size = try container.decodeIfPresent(Int.self, forKey: .size)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(identifier, forKey: .identifier)
+        try container.encode(fileName, forKey: .fileNameSnake)
+        try container.encodeIfPresent(name, forKey: .name)
+        try container.encodeIfPresent(description, forKey: .description)
+        try container.encodeIfPresent(icon, forKey: .icon)
+        try container.encodeIfPresent(game, forKey: .game)
+        try container.encodeIfPresent(sort, forKey: .sort)
+        try container.encode(url, forKey: .url)
+        try container.encode(sha256, forKey: .sha256)
+        try container.encodeIfPresent(size, forKey: .size)
     }
 }
 
