@@ -232,18 +232,9 @@ struct SignedManifestEnvelope: Decodable {
     let games: [ContentGameDescriptor]?
 
     private enum CodingKeys: String, CodingKey {
-        case manifestBase64
-        case manifestBase64Snake = "manifest_base64"
+        case manifestBase64 = "manifest_base64"
         case signature
         case games
-    }
-
-    init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        manifestBase64 = try container.decodeIfPresent(String.self, forKey: .manifestBase64)
-            ?? container.decode(String.self, forKey: .manifestBase64Snake)
-        signature = try container.decode(String.self, forKey: .signature)
-        games = try container.decodeIfPresent([ContentGameDescriptor].self, forKey: .games)
     }
 }
 
@@ -290,36 +281,12 @@ struct ContentReleaseManifest: Codable, Identifiable, Equatable {
 
     private enum CodingKeys: String, CodingKey {
         case product
-        case releaseID
-        case releaseIDSnake = "release_id"
+        case releaseID = "release_id"
         case version
         case name
         case description
         case required
         case packages
-    }
-
-    init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        product = try container.decode(String.self, forKey: .product)
-        releaseID = try container.decodeIfPresent(String.self, forKey: .releaseID)
-            ?? container.decode(String.self, forKey: .releaseIDSnake)
-        version = try container.decode(String.self, forKey: .version)
-        name = try container.decodeIfPresent(String.self, forKey: .name)
-        description = try container.decodeIfPresent(String.self, forKey: .description)
-        required = try container.decodeIfPresent(Bool.self, forKey: .required) ?? false
-        packages = try container.decode([ContentPackageDescriptor].self, forKey: .packages)
-    }
-
-    func encode(to encoder: Encoder) throws {
-        var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode(product, forKey: .product)
-        try container.encode(releaseID, forKey: .releaseIDSnake)
-        try container.encode(version, forKey: .version)
-        try container.encodeIfPresent(name, forKey: .name)
-        try container.encodeIfPresent(description, forKey: .description)
-        try container.encode(required, forKey: .required)
-        try container.encode(packages, forKey: .packages)
     }
 }
 
@@ -337,8 +304,7 @@ struct ContentPackageDescriptor: Codable, Equatable {
 
     private enum CodingKeys: String, CodingKey {
         case identifier
-        case fileName
-        case fileNameSnake = "file_name"
+        case fileName = "file_name"
         case name
         case description
         case icon
@@ -347,35 +313,6 @@ struct ContentPackageDescriptor: Codable, Equatable {
         case url
         case sha256
         case size
-    }
-
-    init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        identifier = try container.decode(String.self, forKey: .identifier)
-        fileName = try container.decodeIfPresent(String.self, forKey: .fileName)
-            ?? container.decode(String.self, forKey: .fileNameSnake)
-        name = try container.decodeIfPresent(String.self, forKey: .name)
-        description = try container.decodeIfPresent(String.self, forKey: .description)
-        icon = try container.decodeIfPresent(String.self, forKey: .icon)
-        game = try container.decodeIfPresent(String.self, forKey: .game)
-        sort = try container.decodeIfPresent(Int.self, forKey: .sort)
-        url = try container.decode(String.self, forKey: .url)
-        sha256 = try container.decode(String.self, forKey: .sha256)
-        size = try container.decodeIfPresent(Int.self, forKey: .size)
-    }
-
-    func encode(to encoder: Encoder) throws {
-        var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode(identifier, forKey: .identifier)
-        try container.encode(fileName, forKey: .fileNameSnake)
-        try container.encodeIfPresent(name, forKey: .name)
-        try container.encodeIfPresent(description, forKey: .description)
-        try container.encodeIfPresent(icon, forKey: .icon)
-        try container.encodeIfPresent(game, forKey: .game)
-        try container.encodeIfPresent(sort, forKey: .sort)
-        try container.encode(url, forKey: .url)
-        try container.encode(sha256, forKey: .sha256)
-        try container.encodeIfPresent(size, forKey: .size)
     }
 }
 
