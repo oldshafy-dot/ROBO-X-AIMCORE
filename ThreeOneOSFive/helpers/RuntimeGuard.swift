@@ -48,10 +48,15 @@ enum CatalogTrust {
         }
         let stem = (fileName as NSString).deletingPathExtension
         let ext = (fileName as NSString).pathExtension
-        guard (16...40).contains(stem.utf8.count),
-              stem.unicodeScalars.allSatisfy(isHex) else {
+        guard !stem.isEmpty,
+              stem.utf8.count <= 72,
+              !stem.unicodeScalars.contains(where: CharacterSet.controlCharacters.contains),
+              !ext.unicodeScalars.contains(where: CharacterSet.controlCharacters.contains) else {
             return false
         }
+        // The signed manifest and per-package SHA-256 provide the integrity check.
+        // The dashboard may use human-readable filenames, so do not require an
+        // opaque hex stem here; only enforce safe path components.
         return ext.isEmpty || ext.unicodeScalars.allSatisfy { CharacterSet.alphanumerics.contains($0) }
     }
 
