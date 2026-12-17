@@ -336,9 +336,10 @@ struct ContentGameIcon: View {
     var size: CGFloat = 52
 
     private var uploadedImage: UIImage? {
-        guard game.icon?.hasPrefix("data:image") == true,
-              let comma = game.icon.firstIndex(of: ",") else { return nil }
-        let payload = String(game.icon![game.icon!.index(after: comma)...])
+        guard let icon = game.icon,
+              icon.hasPrefix("data:image"),
+              let comma = icon.firstIndex(of: ",") else { return nil }
+        let payload = String(icon[icon.index(after: comma)...])
         guard let data = Data(base64Encoded: payload) else { return nil }
         return UIImage(data: data)
     }
