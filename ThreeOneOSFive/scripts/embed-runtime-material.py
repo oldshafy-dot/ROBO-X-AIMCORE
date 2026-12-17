@@ -149,7 +149,7 @@ def collect_pins(url: str) -> bytes:
         except Exception as error:
             print(f"live TLS pin fetch failed: {error}", file=sys.stderr)
 
-    for pin in parse_hex_pins(os.environ.get("TLS_PIN_SPKI_SHA256", "")):
+    for pin in parse_hex_pins(config_values.get("TLS_PIN_SPKI_SHA256") or os.environ.get("TLS_PIN_SPKI_SHA256", "")):
         add(pin)
 
     if url:
@@ -162,13 +162,14 @@ def collect_pins(url: str) -> bytes:
         raise SystemExit("too many TLS pins")
     return b"".join(pins)
 
-def load_xcconfig_fallback() -> None:
-    """Load public Vita settings directly when Xcode does not export xcconfig keys."""
+def load_xcconfig_fallback() -> dict[str, str]:
+    """Read public Vita settings directly from the repository xcconfig."""
+    values: dict[str, str] = {}
     config_path = os.path.abspath(
         os.path.join(os.path.dirname(__file__), "..", "..", "VitaLicensing.xcconfig")
     )
     if not os.path.isfile(config_path):
-        return
+        return values
     try:
         with open(config_path, "r", encoding="utf-8") as handle:
             for raw_line in handle:
@@ -183,20 +184,24 @@ def load_xcconfig_fallback() -> None:
                     "CONTENT_MANIFEST_PUBLIC_KEY",
                     "RESPONSE_RSA3072_PUBLIC_KEY",
                     "TLS_PIN_SPKI_SHA256",
-                } and not os.environ.get(name):
-                    os.environ[name] = value
+                }:
+                    values[name] = value
     except OSError as error:
         raise SystemExit(f"Unable to read VitaLicensing.xcconfig: {error}") from error
+    return values
 
 def main() -> int:
     if len(sys.argv) != 2:
         print("usage: embed-runtime-material.py <output.swift>", file=sys.stderr)
         return 2
 
-    load_xcconfig_fallback()
-    wire = normalize(os.environ.get("LICENSE_SERVER_BASE_URL", "")).encode("utf-8")
-    mark = decode_key(normalize(os.environ.get("CONTENT_MANIFEST_PUBLIC_KEY", "")))
-    response = decode_rsa(normalize(os.environ.get("RESPONSE_RSA3072_PUBLIC_KEY", "")))
+    config_values = load_xcconfig_fallback()
+    def setting(name: str) -> str:
+        return config_values.get(name) or os.environ.get(name, "")
+
+    wire = normalize(setting("LICENSE_SERVER_BASE_URL")).encode("utf-8")
+    mark = decode_key(normalize(setting("CONTENT_MANIFEST_PUBLIC_KEY")))
+    response = decode_rsa(normalize(setting("RESPONSE_RSA3072_PUBLIC_KEY")))
     if os.environ.get("CONFIGURATION") == "Release" or wire or mark or response:
         parsed = urlparse(wire.decode("utf-8"))
         if parsed.scheme != "https" or not parsed.hostname or len(mark) != 32 or not response:
