@@ -98,9 +98,13 @@ final class VitaPatchController: ObservableObject {
             message = "License required."
             return
         }
-        guard let packageData = try? PatchProjectLibrary.readPackage(at: item.packageURL),
-              CatalogTrust.contains(packageData) else {
-            RuntimeGuard.rejectTamper()
+        guard let packageData = try? PatchProjectLibrary.readPackage(at: item.packageURL) else {
+            message = "This function package could not be read. Check for an update and try again."
+            return
+        }
+        guard CatalogTrust.contains(packageData) else {
+            message = "This function package is not authorized locally. Check for an update and try again."
+            log("patch: refusing unauthorized local package without terminating the app")
             return
         }
         let receipt = DevicePatchService.latestReceipt(projectID: item.id)
