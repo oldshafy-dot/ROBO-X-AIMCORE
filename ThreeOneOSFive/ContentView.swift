@@ -36,8 +36,20 @@ struct ContentView: View {
             .filter { item in
                 let metadata = ContentFunctionMetadataStore.metadata(for: item.id)
                 guard (metadata?.gameSlug ?? "free-fire") == game.slug else { return false }
-                if let category, clean(metadata?.category) != category { return false }
-                if let subcategory, clean(metadata?.subcategory) != subcategory { return false }
+                if let category {
+                    if category == "__none__" {
+                        if clean(metadata?.category) != nil { return false }
+                    } else if clean(metadata?.category) != category {
+                        return false
+                    }
+                }
+                if let subcategory {
+                    if subcategory == "__none__" {
+                        if clean(metadata?.subcategory) != nil { return false }
+                    } else if clean(metadata?.subcategory) != subcategory {
+                        return false
+                    }
+                }
                 return true
             }
             .sorted { left, right in
@@ -281,6 +293,10 @@ struct ContentView: View {
                         selectedCategory = nil
                         selectedSubcategory = nil
                     }
+                    categoryChip("No category", selected: selectedCategory == "__none__") {
+                        selectedCategory = "__none__"
+                        selectedSubcategory = nil
+                    }
                     ForEach(categories, id: \.self) { category in
                         categoryChip(category, selected: selectedCategory == category) {
                             selectedCategory = category
@@ -290,7 +306,7 @@ struct ContentView: View {
                 }
             }
 
-            if !subcategories.isEmpty {
+            if selectedCategory != nil && selectedCategory != "__none__" && !subcategories.isEmpty {
                 Text("SUBCATEGORIES")
                     .font(.system(size: 11, weight: .bold))
                     .tracking(1.0)
@@ -301,6 +317,9 @@ struct ContentView: View {
                     HStack(spacing: 8) {
                         categoryChip("All", selected: selectedSubcategory == nil) {
                             selectedSubcategory = nil
+                        }
+                        categoryChip("No subcategory", selected: selectedSubcategory == "__none__") {
+                            selectedSubcategory = "__none__"
                         }
                         ForEach(subcategories, id: \.self) { subcategory in
                             categoryChip(subcategory, selected: selectedSubcategory == subcategory) {
