@@ -134,7 +134,7 @@ def parse_hex_pins(raw: str) -> list[bytes]:
         pins.append(bytes.fromhex(token))
     return pins
 
-def collect_pins(url: str) -> bytes:
+def collect_pins(url: str, configured_pins: str = "") -> bytes:
     pins: list[bytes] = []
 
     def add(pin: bytes) -> None:
@@ -149,7 +149,7 @@ def collect_pins(url: str) -> bytes:
         except Exception as error:
             print(f"live TLS pin fetch failed: {error}", file=sys.stderr)
 
-    for pin in parse_hex_pins(config_values.get("TLS_PIN_SPKI_SHA256") or os.environ.get("TLS_PIN_SPKI_SHA256", "")):
+    for pin in parse_hex_pins(configured_pins or os.environ.get("TLS_PIN_SPKI_SHA256", "")):
         add(pin)
 
     if url:
@@ -206,7 +206,10 @@ def main() -> int:
         parsed = urlparse(wire.decode("utf-8"))
         if parsed.scheme != "https" or not parsed.hostname or len(mark) != 32 or not response:
             raise SystemExit("Configure the Vita HTTPS URL, Ed25519 public key and RSA public key before building.")
-    pins = collect_pins(wire.decode("utf-8") if wire else "")
+    pins = collect_pins(
+        wire.decode("utf-8") if wire else "",
+        config_values.get("TLS_PIN_SPKI_SHA256", ""),
+    )
     packed = cloak(wire)
     mid = len(packed) // 2
     output = "\n".join(
