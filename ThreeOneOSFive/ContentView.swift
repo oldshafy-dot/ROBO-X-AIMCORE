@@ -347,7 +347,7 @@ struct ContentView: View {
     private func categoryNames(from rows: [PatchLibraryItem]) -> [String] {
         var seen = Set<String>()
         return rows.compactMap { item in
-            let value = ContentFunctionMetadataStore.metadata(for: item.id)?.category?.trimmedNonEmpty
+            let value = clean(ContentFunctionMetadataStore.metadata(for: item.id)?.category)
             guard let value, seen.insert(value).inserted else { return nil }
             return value
         }.sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
@@ -357,7 +357,7 @@ struct ContentView: View {
         var seen = Set<String>()
         return rows.compactMap { item in
             guard let metadata = ContentFunctionMetadataStore.metadata(for: item.id),
-                  category == nil || metadata.category?.trimmedNonEmpty == category else { return nil }
+                  category == nil || clean(metadata.category) == category else { return nil }
             let value = metadata.subcategory?.trimmedNonEmpty
             guard let value, seen.insert(value).inserted else { return nil }
             return value
