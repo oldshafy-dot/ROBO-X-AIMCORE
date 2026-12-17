@@ -8,19 +8,25 @@ struct ContentFunctionMetadata: Codable, Equatable {
     let icon: String?
     let game: String?
     let sort: Int?
+    let category: String?
+    let subcategory: String?
 
     init(
         name: String,
         description: String,
         icon: String? = nil,
         game: String? = nil,
-        sort: Int? = nil
+        sort: Int? = nil,
+        category: String? = nil,
+        subcategory: String? = nil
     ) {
         self.name = name
         self.description = description
         self.icon = icon
         self.game = game
         self.sort = sort
+        self.category = category
+        self.subcategory = subcategory
     }
 
     var gameSlug: String {
@@ -256,7 +262,9 @@ final class ContentUpdateController: ObservableObject {
                             game: package.game?.trimmingCharacters(
                                 in: .whitespacesAndNewlines
                             ),
-                            sort: package.sort
+                            sort: package.sort,
+                            category: package.category?.trimmingCharacters(in: .whitespacesAndNewlines),
+                            subcategory: package.subcategory?.trimmingCharacters(in: .whitespacesAndNewlines)
                         ),
                         for: packageID
                     )
