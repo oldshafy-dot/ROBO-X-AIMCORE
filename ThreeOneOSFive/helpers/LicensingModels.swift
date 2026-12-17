@@ -241,7 +241,7 @@ struct SignedManifestEnvelope: Decodable {
 struct ContentGameDescriptor: Codable, Identifiable, Equatable, Hashable {
     let name: String
     let bundleID: String
-    let icon: String
+    let icon: String?
 
     var id: String { bundleID }
 
