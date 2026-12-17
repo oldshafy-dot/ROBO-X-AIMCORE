@@ -149,13 +149,13 @@ struct ActivationStartRequest: Encodable {
     private enum CodingKeys: String, CodingKey {
         case licenseKey = "license_key"
         case deviceModel = "device_model"
-        case systemVersion = "os_version"
+        case systemVersion = "system_version"
         case systemBuild = "system_build"
         case appVersion = "app_version"
         case appBuild = "app_build"
         case installationID = "installation_id"
         case deviceHwid = "device_hwid"
-        case publicKey = "device_public_key"
+        case publicKey = "public_key"
         case publicKeyFormat = "public_key_format"
     }
 }
