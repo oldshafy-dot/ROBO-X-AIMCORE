@@ -14,44 +14,14 @@ from urllib.parse import urlparse
 
 SALT = bytes(
     (
-        0x6B,
-        0x2E,
-        0xC1,
-        0x94,
-        0x0A,
-        0x57,
-        0xD3,
-        0x18,
-        0xF6,
-        0x41,
-        0x8C,
-        0xB9,
-        0x23,
-        0x7A,
-        0xE0,
-        0x5D,
-        0x11,
-        0xA8,
-        0x3F,
-        0xC6,
-        0x90,
-        0x4B,
-        0x72,
-        0xDE,
-        0x05,
-        0x69,
-        0xB4,
-        0x2C,
-        0x87,
-        0xFA,
-        0x13,
-        0xE5,
+        0x6B, 0x2E, 0xC1, 0x94, 0x0A, 0x57, 0xD3, 0x18,
+        0xF6, 0x41, 0x8C, 0xB9, 0x23, 0x7A, 0xE0, 0x5D,
+        0x11, 0xA8, 0x3F, 0xC6, 0x90, 0x4B, 0x72, 0xDE,
+        0x05, 0x69, 0xB4, 0x2C, 0x87, 0xFA, 0x13, 0xE5,
     )
 )
 
-# Vita builds must use their own host pins; no Gojo fallback.
 FALLBACK_PINS = ()
-
 
 def normalize(value: str) -> str:
     return (
@@ -62,7 +32,6 @@ def normalize(value: str) -> str:
         .replace("$(CONTENT_MANIFEST_PUBLIC_KEY)", "")
         .replace("$(RESPONSE_RSA3072_PUBLIC_KEY)", "")
     )
-
 
 def cloak(data: bytes) -> list[int]:
     out: list[int] = []
@@ -75,7 +44,6 @@ def cloak(data: bytes) -> list[int]:
         out.append(folded)
     return out
 
-
 def fmt(values: list[int]) -> str:
     if not values:
         return ""
@@ -84,7 +52,6 @@ def fmt(values: list[int]) -> str:
     for offset in range(0, len(parts), 12):
         lines.append("        " + ", ".join(parts[offset : offset + 12]))
     return ",\n".join(lines)
-
 
 def decode_key(raw: str) -> bytes:
     if not raw:
@@ -95,7 +62,6 @@ def decode_key(raw: str) -> bytes:
         return b""
     return key if len(key) == 32 else b""
 
-
 def decode_rsa(raw: str) -> bytes:
     if not raw:
         return b""
@@ -104,7 +70,6 @@ def decode_rsa(raw: str) -> bytes:
     except Exception:
         return b""
     return key if 300 <= len(key) <= 800 and key[:1] == b"\x30" else b""
-
 
 def read_len(data: bytes, index: int) -> tuple[int, int]:
     first = data[index]
@@ -117,7 +82,6 @@ def read_len(data: bytes, index: int) -> tuple[int, int]:
     value = int.from_bytes(data[index : index + count], "big")
     return value, index + count
 
-
 def read_tlv(data: bytes, index: int) -> tuple[int, bytes, bytes, int]:
     start = index
     tag = data[index]
@@ -127,7 +91,6 @@ def read_tlv(data: bytes, index: int) -> tuple[int, bytes, bytes, int]:
     if end > len(data):
         raise ValueError("truncated tlv")
     return tag, data[start:end], data[index:end], end
-
 
 def extract_spki(der: bytes) -> bytes:
     tag, _, body, _ = read_tlv(der, 0)
@@ -146,7 +109,6 @@ def extract_spki(der: bytes) -> bytes:
         raise ValueError("spki missing")
     return fields[offset + 5][1]
 
-
 def fetch_leaf_der(url: str) -> bytes:
     parsed = urlparse(url)
     host = parsed.hostname
@@ -161,7 +123,6 @@ def fetch_leaf_der(url: str) -> bytes:
         raise ValueError("server did not present a certificate")
     return der
 
-
 def parse_hex_pins(raw: str) -> list[bytes]:
     pins: list[bytes] = []
     for part in re.split(r"[,\s;]+", raw or ""):
@@ -172,7 +133,6 @@ def parse_hex_pins(raw: str) -> list[bytes]:
             raise ValueError("TLS pin is not a SHA-256 hex digest")
         pins.append(bytes.fromhex(token))
     return pins
-
 
 def collect_pins(url: str) -> bytes:
     pins: list[bytes] = []
@@ -202,7 +162,6 @@ def collect_pins(url: str) -> bytes:
         raise SystemExit("too many TLS pins")
     return b"".join(pins)
 
-
 def load_xcconfig_fallback() -> None:
     """Load public Vita settings directly when Xcode does not export xcconfig keys."""
     config_path = os.path.abspath(
@@ -229,13 +188,13 @@ def load_xcconfig_fallback() -> None:
     except OSError as error:
         raise SystemExit(f"Unable to read VitaLicensing.xcconfig: {error}") from error
 
-
 def main() -> int:
     if len(sys.argv) != 2:
         print("usage: embed-runtime-material.py <output.swift>", file=sys.stderr)
         return 2
 
-    load_xcconfig_fallback()\n    wire = normalize(os.environ.get("LICENSE_SERVER_BASE_URL", "")).encode("utf-8")
+    load_xcconfig_fallback()
+    wire = normalize(os.environ.get("LICENSE_SERVER_BASE_URL", "")).encode("utf-8")
     mark = decode_key(normalize(os.environ.get("CONTENT_MANIFEST_PUBLIC_KEY", "")))
     response = decode_rsa(normalize(os.environ.get("RESPONSE_RSA3072_PUBLIC_KEY", "")))
     if os.environ.get("CONFIGURATION") == "Release" or wire or mark or response:
@@ -275,7 +234,6 @@ def main() -> int:
     with open(destination, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(output)
     return 0
-
 
 if __name__ == "__main__":
     raise SystemExit(main())
