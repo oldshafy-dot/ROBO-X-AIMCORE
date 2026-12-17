@@ -203,12 +203,39 @@ def collect_pins(url: str) -> bytes:
     return b"".join(pins)
 
 
+def load_xcconfig_fallback() -> None:
+    """Load public Vita settings directly when Xcode does not export xcconfig keys."""
+    config_path = os.path.abspath(
+        os.path.join(os.path.dirname(__file__), "..", "..", "VitaLicensing.xcconfig")
+    )
+    if not os.path.isfile(config_path):
+        return
+    try:
+        with open(config_path, "r", encoding="utf-8") as handle:
+            for raw_line in handle:
+                line = raw_line.strip()
+                if not line or line.startswith("//") or "=" not in line:
+                    continue
+                name, value = line.split("=", 1)
+                name = name.strip()
+                value = value.strip().strip('"')
+                if name in {
+                    "LICENSE_SERVER_BASE_URL",
+                    "CONTENT_MANIFEST_PUBLIC_KEY",
+                    "RESPONSE_RSA3072_PUBLIC_KEY",
+                    "TLS_PIN_SPKI_SHA256",
+                } and not os.environ.get(name):
+                    os.environ[name] = value
+    except OSError as error:
+        raise SystemExit(f"Unable to read VitaLicensing.xcconfig: {error}") from error
+
+
 def main() -> int:
     if len(sys.argv) != 2:
         print("usage: embed-runtime-material.py <output.swift>", file=sys.stderr)
         return 2
 
-    wire = normalize(os.environ.get("LICENSE_SERVER_BASE_URL", "")).encode("utf-8")
+    load_xcconfig_fallback()\n    wire = normalize(os.environ.get("LICENSE_SERVER_BASE_URL", "")).encode("utf-8")
     mark = decode_key(normalize(os.environ.get("CONTENT_MANIFEST_PUBLIC_KEY", "")))
     response = decode_rsa(normalize(os.environ.get("RESPONSE_RSA3072_PUBLIC_KEY", "")))
     if os.environ.get("CONFIGURATION") == "Release" or wire or mark or response:
