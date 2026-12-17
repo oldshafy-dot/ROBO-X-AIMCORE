@@ -298,6 +298,8 @@ struct ContentPackageDescriptor: Codable, Equatable {
     let icon: String?
     let game: String?
     let sort: Int?
+    let category: String?
+    let subcategory: String?
     let url: String
     let sha256: String
     let size: Int?
@@ -310,6 +312,8 @@ struct ContentPackageDescriptor: Codable, Equatable {
         case icon
         case game
         case sort
+        case category
+        case subcategory
         case url
         case sha256
         case size
