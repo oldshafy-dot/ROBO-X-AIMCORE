@@ -27,7 +27,7 @@ def normalize(value: str) -> str:
     return (
         (value or "")
         .strip()
-        .replace("/$()/", "/")
+        .replace(":/$()/", "://")
         .replace("$(LICENSE_SERVER_BASE_URL)", "")
         .replace("$(CONTENT_MANIFEST_PUBLIC_KEY)", "")
         .replace("$(RESPONSE_RSA3072_PUBLIC_KEY)", "")
