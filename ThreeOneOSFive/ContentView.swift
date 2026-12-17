@@ -358,7 +358,7 @@ struct ContentView: View {
         return rows.compactMap { item in
             guard let metadata = ContentFunctionMetadataStore.metadata(for: item.id),
                   category == nil || clean(metadata.category) == category else { return nil }
-            let value = metadata.subcategory?.trimmedNonEmpty
+            let value = clean(metadata.subcategory)
             guard let value, seen.insert(value).inserted else { return nil }
             return value
         }.sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
