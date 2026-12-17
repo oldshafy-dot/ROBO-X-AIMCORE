@@ -12,6 +12,8 @@ struct ContentView: View {
     @StateObject private var controller = VitaPatchController()
     @State private var tab: VitaTab = .home
     @State private var selectedGameID: String?
+    @State private var selectedCategory: String?
+    @State private var selectedSubcategory: String?
     @State private var pendingPatchID: UUID?
     @State private var pendingOpen: Bool?
     @State private var showSettings = false
@@ -29,11 +31,14 @@ struct ContentView: View {
         return availableGames.first(where: { $0.id == selectedGameID })
     }
 
-    private func items(for game: ContentGameDescriptor) -> [PatchLibraryItem] {
+    private func items(for game: ContentGameDescriptor, category: String? = nil, subcategory: String? = nil) -> [PatchLibraryItem] {
         items
             .filter { item in
-                ContentFunctionMetadataStore.metadata(for: item.id)?.gameSlug ?? "free-fire"
-                    == game.slug
+                let metadata = ContentFunctionMetadataStore.metadata(for: item.id)
+                guard (metadata?.gameSlug ?? "free-fire") == game.slug else { return false }
+                if let category, metadata?.category?.trimmedNonEmpty != category { return false }
+                if let subcategory, metadata?.subcategory?.trimmedNonEmpty != subcategory { return false }
+                return true
             }
             .sorted { left, right in
                 let leftSort = ContentFunctionMetadataStore.metadata(for: left.id)?.sort ?? .max
@@ -179,6 +184,8 @@ struct ContentView: View {
                 ForEach(availableGames) { game in
                     Button {
                         selectedGameID = game.id
+                        selectedCategory = nil
+                        selectedSubcategory = nil
                     } label: {
                         HStack(spacing: 14) {
                             ContentGameIcon(game: game, size: 52)
@@ -244,12 +251,98 @@ struct ContentView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(language.text("common.settings"))
 
-                Button(language.text("common.change")) { selectedGameID = nil }
+                Button(language.text("common.change")) {
+                    selectedGameID = nil
+                    selectedCategory = nil
+                    selectedSubcategory = nil
+                }
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(AppTheme.accent)
             }
-            functionList(items(for: game))
+            categoryPicker(for: game)
+            functionList(items(for: game, category: selectedCategory, subcategory: selectedSubcategory))
         }
+    }
+
+    private func categoryPicker(for game: ContentGameDescriptor) -> some View {
+        let rows = items(for: game)
+        let categories = categoryNames(from: rows)
+        let subcategories = subcategoryNames(from: rows, category: selectedCategory)
+
+        return VStack(alignment: .leading, spacing: 10) {
+            Text("CATEGORIES")
+                .font(.system(size: 11, weight: .bold))
+                .tracking(1.0)
+                .foregroundStyle(AppTheme.accent)
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    categoryChip("All", selected: selectedCategory == nil) {
+                        selectedCategory = nil
+                        selectedSubcategory = nil
+                    }
+                    ForEach(categories, id: \.self) { category in
+                        categoryChip(category, selected: selectedCategory == category) {
+                            selectedCategory = category
+                            selectedSubcategory = nil
+                        }
+                    }
+                }
+            }
+
+            if !subcategories.isEmpty {
+                Text("SUBCATEGORIES")
+                    .font(.system(size: 11, weight: .bold))
+                    .tracking(1.0)
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .padding(.top, 2)
+
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        categoryChip("All", selected: selectedSubcategory == nil) {
+                            selectedSubcategory = nil
+                        }
+                        ForEach(subcategories, id: \.self) { subcategory in
+                            categoryChip(subcategory, selected: selectedSubcategory == subcategory) {
+                                selectedSubcategory = subcategory
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func categoryChip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(selected ? AppTheme.pageBackground : AppTheme.primaryText)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 9)
+                .background(selected ? AppTheme.accent : AppTheme.card, in: Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func categoryNames(from rows: [PatchLibraryItem]) -> [String] {
+        var seen = Set<String>()
+        return rows.compactMap { item in
+            let value = ContentFunctionMetadataStore.metadata(for: item.id)?.category?.trimmedNonEmpty
+            guard let value, seen.insert(value).inserted else { return nil }
+            return value
+        }.sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
+    }
+
+    private func subcategoryNames(from rows: [PatchLibraryItem], category: String?) -> [String] {
+        var seen = Set<String>()
+        return rows.compactMap { item in
+            guard let metadata = ContentFunctionMetadataStore.metadata(for: item.id),
+                  category == nil || metadata.category?.trimmedNonEmpty == category else { return nil }
+            let value = metadata.subcategory?.trimmedNonEmpty
+            guard let value, seen.insert(value).inserted else { return nil }
+            return value
+        }.sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
     }
 
     private func functionList(
@@ -820,3 +913,10 @@ private struct OnlineNoticePopup: View {
     }
 }
 
+
+private extension Optional where Wrapped == String {
+    var trimmedNonEmpty: String? {
+        guard let value = self?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty else { return nil }
+        return value
+    }
+}
