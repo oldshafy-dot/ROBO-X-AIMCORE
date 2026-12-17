@@ -36,8 +36,8 @@ struct ContentView: View {
             .filter { item in
                 let metadata = ContentFunctionMetadataStore.metadata(for: item.id)
                 guard (metadata?.gameSlug ?? "free-fire") == game.slug else { return false }
-                if let category, metadata?.category?.trimmedNonEmpty != category { return false }
-                if let subcategory, metadata?.subcategory?.trimmedNonEmpty != subcategory { return false }
+                if let category, clean(metadata?.category) != category { return false }
+                if let subcategory, clean(metadata?.subcategory) != subcategory { return false }
                 return true
             }
             .sorted { left, right in
@@ -914,9 +914,7 @@ private struct OnlineNoticePopup: View {
 }
 
 
-private extension Optional where Wrapped == String {
-    var trimmedNonEmpty: String? {
-        guard let value = self?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty else { return nil }
-        return value
-    }
+private func clean(_ value: String?) -> String? {
+    guard let value = value?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty else { return nil }
+    return value
 }
