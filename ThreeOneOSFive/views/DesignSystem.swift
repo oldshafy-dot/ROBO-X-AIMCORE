@@ -386,8 +386,9 @@ enum VitaTab: Int, CaseIterable, Hashable {
 
     var title: String {
         switch self {
-        case .home: return "Function"
+        case .home: return "Functions"
         case .info: return "Account"
+        case .settings: return "Settings"
         }
     }
 
@@ -395,6 +396,7 @@ enum VitaTab: Int, CaseIterable, Hashable {
         switch self {
         case .home: return "slider.horizontal.3"
         case .info: return "person.crop.circle"
+        case .settings: return "gearshape"
         }
     }
 
@@ -402,6 +404,7 @@ enum VitaTab: Int, CaseIterable, Hashable {
         switch self {
         case .home: return "slider.horizontal.3"
         case .info: return "person.crop.circle.fill"
+        case .settings: return "gearshape.fill"
         }
     }
 }
