@@ -316,14 +316,17 @@ struct ContentView: View {
                     let direct = contentUpdates.categories
                         .flatMap { _ in [] as [ContentCategoryFunctionDescriptor] }
 
-                    functionList(
-                        items(
-                            for: game,
-                            packageIDs: directFunctionIDs(for: game)
-                        )
+                    let topLevelCategories = contentUpdates.categories.filter { $0.parentId == nil }
+                    let directFunctions = items(
+                        for: game,
+                        packageIDs: directFunctionIDs(for: game)
                     )
 
-                    categoryGrid(contentUpdates.categories.filter { $0.parentId == nil })
+                    if !directFunctions.isEmpty {
+                        functionList(directFunctions)
+                    }
+
+                    categoryGrid(topLevelCategories)
                 }
             }
         }
@@ -378,29 +381,27 @@ struct ContentView: View {
         }
 
         return AnyView(
-            LazyVGrid(
-                columns: [
-                    GridItem(.flexible(), spacing: 12),
-                    GridItem(.flexible(), spacing: 12)
-                ],
-                spacing: 12
-            ) {
+            LazyVStack(spacing: 12) {
                 ForEach(categories) { category in
                     Button {
                         selectedCategoryID = category.parentId == nil ? category.id : selectedCategoryID
                         selectedSubcategoryID = category.parentId == nil ? nil : category.id
                     } label: {
-                        VStack(spacing: 12) {
+                        HStack(spacing: 16) {
                             categoryIcon(category.icon, size: 68)
                             Text(category.name)
-                                .font(.system(size: 15, weight: .bold))
+                                .font(.system(size: 16, weight: .bold))
                                 .foregroundStyle(AppTheme.primaryText)
                                 .lineLimit(2)
-                                .multilineTextAlignment(.center)
+                                .multilineTextAlignment(.leading)
+                            Spacer(minLength: 8)
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 14, weight: .bold))
+                                .foregroundStyle(AppTheme.secondaryText)
                         }
-                        .frame(maxWidth: .infinity)
-                        .frame(minHeight: 148)
-                        .padding(14)
+                        .frame(maxWidth: .infinity, minHeight: 96, alignment: .leading)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 12)
                         .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                     }
                     .buttonStyle(.plain)
