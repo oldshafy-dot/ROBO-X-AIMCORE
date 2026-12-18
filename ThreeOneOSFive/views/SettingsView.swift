@@ -23,6 +23,10 @@ struct SettingsView: View {
         NavigationStack {
             ZStack {
                 AppTheme.pageBackground.ignoresSafeArea()
+                VitaBannerVideo(isPlaying: true, resourceName: "background")
+                    .ignoresSafeArea()
+                    .scaleEffect(1.04)
+                Color.black.opacity(0.16).ignoresSafeArea()
                 FallingStarsBackground()
 
                 ScrollView {
@@ -52,8 +56,10 @@ struct SettingsView: View {
     }
 
     private var header: some View {
-        HStack(spacing: 12) {
-            Button { dismiss() } label: {
+        VStack(spacing: 14) {
+            AppLogoVideo(size: 86)
+            HStack(spacing: 12) {
+                Button { dismiss() } label: {
                 Image(systemName: "chevron.left")
                     .font(.system(size: 17, weight: .bold))
                     .foregroundStyle(AppTheme.primaryText)
@@ -62,16 +68,17 @@ struct SettingsView: View {
             }
             .buttonStyle(.plain)
 
-            VStack(alignment: .leading, spacing: 3) {
-                Text("Robo iOS")
-                    .font(.system(size: 25, weight: .bold))
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Robo iOS")
+                        .font(.system(size: 30, weight: .heavy))
                     .foregroundStyle(AppTheme.primaryText)
                 Text(language.text("settings.subtitle"))
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(AppTheme.secondaryText)
             }
 
-            Spacer()
+                Spacer()
+            }
         }
     }
 
