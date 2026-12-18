@@ -362,28 +362,76 @@ struct LicenseConfigurationView: View {
 }
 
 struct LicenseBlockedView: View {
-    @Environment(\.appLanguage) private var language
     @EnvironmentObject private var session: LicenseSessionController
     let message: String
 
     var body: some View {
-        LicenseMessagePage(
-            icon: "wifi.exclamationmark",
-            title: language.text("license.unavailable_title"),
-            message: message,
-            detail: language.text("license.unavailable_detail")
-        ) {
-            Button(language.text("license.retry")) {
-                Task { await session.retrySession() }
-            }
-            .buttonStyle(.borderedProminent)
-            .disabled(session.isWorking)
+        ZStack {
+            Color.black.ignoresSafeArea()
 
-            Button(language.text("license.log_out"), role: .destructive) {
-                session.logout()
+            VStack(spacing: 0) {
+                Spacer(minLength: 44)
+
+                Text("MAINTENANCE")
+                    .font(.system(size: 30, weight: .bold))
+                    .tracking(2.2)
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+
+                Spacer(minLength: 28)
+
+                Text(message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                     ? "The app is temporarily unavailable."
+                     : message)
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundStyle(.white)
+                    .multilineTextAlignment(.center)
+                    .lineSpacing(4)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 24)
+                    .frame(maxWidth: 460)
+                    .background(
+                        Color.white.opacity(0.06),
+                        in: RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    )
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 18, style: .continuous)
+                            .stroke(Color.white.opacity(0.10), lineWidth: 1)
+                    }
+
+                Text("Try again after some time")
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(Color.white.opacity(0.62))
+                    .padding(.top, 20)
+
+                Button {
+                    Task { await session.retrySession() }
+                } label: {
+                    HStack(spacing: 8) {
+                        if session.isWorking {
+                            ProgressView().tint(.white)
+                        }
+                        Text("Try Again")
+                    }
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: 260)
+                    .frame(height: 52)
+                    .background(AppTheme.accent, in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .disabled(session.isWorking)
+                .opacity(session.isWorking ? 0.65 : 1)
+                .padding(.top, 18)
+
+                Spacer()
             }
-            .buttonStyle(.bordered)
+            .padding(.horizontal, 28)
+            .frame(maxWidth: 520)
+            .frame(maxWidth: .infinity)
         }
+        .preferredColorScheme(.dark)
     }
 }
 
