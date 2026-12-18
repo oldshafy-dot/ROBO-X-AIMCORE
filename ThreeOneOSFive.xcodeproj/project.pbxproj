@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
         VTVID15 /* background.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = VTVID16; };
+        VTVID17 /* AppLogo.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = VTVID18; };
 		3105A200 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105A020; };
 		3105A201 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105A021; };
 		3105A203 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105A023; };
@@ -96,6 +97,7 @@
 
 /* Begin PBXFileReference section */
         VTVID16 /* background.mp4 */ = {isa = PBXFileReference; lastKnownFileType = video.mp4; path = "ThreeOneOSFive/Resources/background.mp4"; sourceTree = "<group>"; };
+        VTVID18 /* AppLogo.mp4 */ = {isa = PBXFileReference; lastKnownFileType = video.mp4; path = "ThreeOneOSFive/Resources/AppLogo.mp4"; sourceTree = "<group>"; };
 		3105A010 /* roboios.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "roboios.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		3105A020 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		3105A021 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -566,7 +568,7 @@
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ThreeOneOSFive/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "SIFUx CORE";
+				INFOPLIST_KEY_CFBundleDisplayName = "Robo iOS";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
