@@ -53,7 +53,6 @@ struct LicenseGateView: View {
             ContentPolicyVerificationView()
         }
     }
-
 }
 
 private struct ContentPolicyVerificationView: View {
@@ -153,31 +152,31 @@ struct LicenseActivationView: View {
                 .padding(.horizontal, 20)
                 .padding(.top, 8)
                 GeometryReader { geometry in
-                ScrollView {
-                    VStack(spacing: 0) {
-                        Spacer(minLength: 24)
-                        header
-                        form
-                            .padding(.top, 24)
-                        if let error = session.errorMessage {
-                            Label(language.licenseMessage(error), systemImage: "exclamationmark.triangle.fill")
-                                .font(.system(size: 14))
-                                .foregroundStyle(.orange)
-                                .multilineTextAlignment(.center)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .padding(.top, 18)
-                                .accessibilityLabel(language.text("license.activation_error_accessibility", error))
+                    ScrollView {
+                        VStack(spacing: 0) {
+                            Spacer(minLength: 24)
+                            header
+                            form
+                                .padding(.top, 24)
+                            if let error = session.errorMessage {
+                                Label(language.licenseMessage(error), systemImage: "exclamationmark.triangle.fill")
+                                    .font(.system(size: 14))
+                                    .foregroundStyle(.orange)
+                                    .multilineTextAlignment(.center)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .padding(.top, 18)
+                                    .accessibilityLabel(language.text("license.activation_error_accessibility", error))
+                            }
+                            Spacer(minLength: 36)
                         }
-                        Spacer(minLength: 36)
+                        .padding(.horizontal, 28)
+                        .frame(maxWidth: 420)
+                        .frame(maxWidth: .infinity)
+                        .frame(minHeight: geometry.size.height)
                     }
-                    .padding(.horizontal, 28)
-                    .frame(maxWidth: 420)
-                    .frame(maxWidth: .infinity)
-                    .frame(minHeight: geometry.size.height)
+                    .scrollDismissesKeyboard(.interactively)
                 }
-                .scrollDismissesKeyboard(.interactively)
             }
-        }
         }
         .task {
             while !Task.isCancelled {
@@ -185,20 +184,9 @@ struct LicenseActivationView: View {
                 do { try await Task.sleep(nanoseconds: 15_000_000_000) } catch { break }
             }
         }
-        .tint(Color(red: 1.0, green: 0.25, blue: 0.68))
+        .tint(AppTheme.accent)
         .sheet(isPresented: $showSettings) {
             SettingsView(licenseScreen: true)
-        }
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    showSettings = true
-                } label: {
-                    Image(systemName: "gearshape.fill")
-                        .foregroundStyle(AppTheme.accent)
-                }
-                .accessibilityLabel(language.text("common.settings"))
-            }
         }
     }
 
@@ -211,22 +199,20 @@ struct LicenseActivationView: View {
                 .scaleEffect(brandingPulse ? 1.025 : 0.985)
                 .offset(y: brandingPulse ? -3 : 3)
                 .shadow(
-                    color: Color(red: 0.88, green: 0.12, blue: 1.0)
-                        .opacity(brandingPulse ? 0.78 : 0.38),
+                    color: AppTheme.accent.opacity(brandingPulse ? 0.78 : 0.38),
                     radius: brandingPulse ? 24 : 12
                 )
-                .accessibilityLabel("SIFUx CORE app logo")
+                .accessibilityLabel("Robo iOS app logo")
 
             Image("ActivationWordmark")
                 .resizable()
                 .scaledToFit()
                 .frame(maxWidth: 360)
                 .shadow(
-                    color: Color(red: 1.0, green: 0.12, blue: 0.72)
-                        .opacity(brandingPulse ? 0.58 : 0.28),
+                    color: AppTheme.accent.opacity(brandingPulse ? 0.58 : 0.28),
                     radius: brandingPulse ? 18 : 8
                 )
-                .accessibilityLabel("SIFUx CORE — Your Security System")
+                .accessibilityLabel("Robo iOS")
         }
         .frame(maxWidth: .infinity)
         .onAppear {
@@ -261,11 +247,12 @@ struct LicenseActivationView: View {
             .padding(.horizontal, 18)
             .frame(height: 56)
             .background(Color.white.opacity(0.06), in: Capsule())
-            .overlay(Capsule().stroke(Color(red: 0.86, green: 0.24, blue: 0.82).opacity(0.22), lineWidth: 1))
+            .overlay(Capsule().stroke(AppTheme.accent.opacity(0.22), lineWidth: 1))
 
             Button {
                 Task {
-                    _ = await session.beginActivation(licenseKey: licenseKey)\n                    if session.state == .authenticated {
+                    _ = await session.beginActivation(licenseKey: licenseKey)
+                    if session.state == .authenticated {
                         licenseKey = ""
                     }
                 }
@@ -283,32 +270,12 @@ struct LicenseActivationView: View {
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
                 .frame(height: 56)
-                .background(
-                    LinearGradient(
-                        colors: [
-                            Color(red: 0.98, green: 0.18, blue: 0.48),
-                            Color(red: 0.42, green: 0.02, blue: 0.30),
-                            Color(red: 0.96, green: 0.20, blue: 0.70)
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ),
-                    in: Capsule()
-                )
-                .overlay(Capsule().stroke(Color(red: 1.0, green: 0.48, blue: 0.82).opacity(0.72), lineWidth: 1))
-                .shadow(color: Color(red: 1.0, green: 0.12, blue: 0.62).opacity(0.32), radius: 14, y: 4)
+                .background(AppTheme.accent, in: Capsule())
             }
             .buttonStyle(.plain)
-            .disabled(session.isWorking || licenseKey.trimmingCharacters(
-                in: .whitespacesAndNewlines
-            ).isEmpty)
-            .opacity(
-                licenseKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                    ? 0.55
-                    : 1
-            )
+            .disabled(session.isWorking || licenseKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            .opacity(licenseKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0.55 : 1)
             .padding(.top, 10)
-
         }
     }
 }
@@ -334,21 +301,15 @@ struct LicenseBlockedView: View {
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
-
             VStack(spacing: 0) {
                 Spacer(minLength: 44)
-
                 Text("MAINTENANCE")
                     .font(.system(size: 30, weight: .bold))
                     .tracking(2.2)
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
-
                 Spacer(minLength: 28)
-
-                Text(message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                     ? "The app is temporarily unavailable."
-                     : message)
+                Text(message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "The app is temporarily unavailable." : message)
                     .font(.system(size: 16, weight: .medium))
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.center)
@@ -357,27 +318,17 @@ struct LicenseBlockedView: View {
                     .padding(.horizontal, 20)
                     .padding(.vertical, 24)
                     .frame(maxWidth: 460)
-                    .background(
-                        Color.white.opacity(0.06),
-                        in: RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    )
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            .stroke(Color.white.opacity(0.10), lineWidth: 1)
-                    }
-
+                    .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .overlay { RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Color.white.opacity(0.10), lineWidth: 1) }
                 Text("Try again after some time")
                     .font(.system(size: 14, weight: .medium))
                     .foregroundStyle(Color.white.opacity(0.62))
                     .padding(.top, 20)
-
                 Button {
                     Task { await session.retrySession() }
                 } label: {
                     HStack(spacing: 8) {
-                        if session.isWorking {
-                            ProgressView().tint(.white)
-                        }
+                        if session.isWorking { ProgressView().tint(.white) }
                         Text("Try Again")
                     }
                     .font(.system(size: 16, weight: .semibold))
@@ -390,7 +341,6 @@ struct LicenseBlockedView: View {
                 .disabled(session.isWorking)
                 .opacity(session.isWorking ? 0.65 : 1)
                 .padding(.top, 18)
-
                 Spacer()
             }
             .padding(.horizontal, 28)
@@ -408,13 +358,7 @@ private struct LicenseMessagePage<Actions: View>: View {
     let detail: String
     let actions: Actions
 
-    init(
-        icon: String,
-        title: String,
-        message: String,
-        detail: String,
-        @ViewBuilder actions: () -> Actions
-    ) {
+    init(icon: String, title: String, message: String, detail: String, @ViewBuilder actions: () -> Actions) {
         self.icon = icon
         self.title = title
         self.message = message
@@ -450,9 +394,7 @@ private struct LicenseMessagePage<Actions: View>: View {
 
 private extension LicenseMessagePage where Actions == EmptyView {
     init(icon: String, title: String, message: String, detail: String) {
-        self.init(icon: icon, title: title, message: message, detail: detail) {
-            EmptyView()
-        }
+        self.init(icon: icon, title: title, message: message, detail: detail) { EmptyView() }
     }
 }
 
@@ -547,10 +489,7 @@ struct RequiredContentUpdateView: View {
             .padding(.horizontal, 18)
             .padding(.vertical, 14)
         }
-        .background(
-            Color.white.opacity(0.06),
-            in: RoundedRectangle(cornerRadius: 24, style: .continuous)
-        )
+        .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
     }
 
     private var installButton: some View {
@@ -572,7 +511,6 @@ struct RequiredContentUpdateView: View {
             .frame(maxWidth: .infinity)
             .frame(minHeight: 56)
             .background(AppTheme.accent, in: Capsule())
-            .shadow(color: AppTheme.accent.opacity(0.45), radius: 18, y: 0)
         }
         .buttonStyle(.plain)
         .disabled(updates.isInstalling)
