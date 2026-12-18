@@ -3,34 +3,17 @@ import SwiftUI
 struct SettingsView: View {
     let licenseScreen: Bool
     @Environment(\.dismiss) private var dismiss
-    @EnvironmentObject private var session: LicenseSessionController
-
-    @State private var showResetConfirm = false
-    @State private var resetError: String?
-    @State private var isResetting = false
 
     @AppStorage(AppLanguage.storageKey) private var savedLanguageCode = AppLanguage.english.rawValue
-    @AppStorage(AppTheme.accentStorageKey) private var savedAccentHex = AppTheme.defaultAccentHex
     @AppStorage(AppTheme.streamerModeStorageKey) private var savedStreamerMode = false
-    @AppStorage(AppTheme.appearanceStorageKey) private var savedAppearance = AppTheme.defaultAppearance
 
     @State private var draftLanguageCode = AppLanguage.english.rawValue
-    @State private var draftAccentHex = AppTheme.defaultAccentHex
-    @State private var draftAppearance = AppTheme.defaultAppearance
+    @State private var draftStreamerMode = false
     @State private var showSaved = false
-    @State private var invalidColor = false
 
     init(licenseScreen: Bool = false) {
         self.licenseScreen = licenseScreen
     }
-
-    private let presets: [(name: String, hex: String)] = [
-        ("Red", "#F53331"),
-        ("Blue", "#147BFF"),
-        ("Gold", "#FFD23F"),
-        ("Orange", "#FF8A1F"),
-        ("Green", "#22C55E")
-    ]
 
     private var language: AppLanguage {
         AppLanguage(rawValue: draftLanguageCode) ?? .english
@@ -45,13 +28,10 @@ struct SettingsView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 22) {
                         header
-                        accentSection
-                        appearanceSection
                         languageSection
                         if !licenseScreen {
                             streamerSection
                             deviceSection
-                            licenseSection
                         }
                         saveButton
                     }
@@ -65,19 +45,15 @@ struct SettingsView: View {
             }
             .toolbar(.hidden, for: .navigationBar)
         }
-        .preferredColorScheme(draftAppearance == "light" ? .light : .dark)
-        .onAppear {\n            draftLanguageCode = AppLanguage(rawValue: savedLanguageCode)?.rawValue ?? AppLanguage.english.rawValue\n        }\n        .alert(language.text("settings.invalid_color"), isPresented: $invalidColor) {
-            Button(language.text("common.done"), role: .cancel) {}
-        } message: {
-            Text(language.text("settings.invalid_color_message"))
+        .onAppear {
+            draftLanguageCode = AppLanguage(rawValue: savedLanguageCode)?.rawValue ?? AppLanguage.english.rawValue
+            draftStreamerMode = savedStreamerMode
         }
     }
 
     private var header: some View {
         HStack(spacing: 12) {
-            Button {
-                dismiss()
-            } label: {
+            Button { dismiss() } label: {
                 Image(systemName: "chevron.left")
                     .font(.system(size: 17, weight: .bold))
                     .foregroundStyle(AppTheme.primaryText)
@@ -85,10 +61,9 @@ struct SettingsView: View {
                     .background(Color.white.opacity(0.07), in: Circle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(language.text("common.back"))
 
             VStack(alignment: .leading, spacing: 3) {
-                Text("SIFUx CORE")
+                Text("Robo iOS")
                     .font(.system(size: 25, weight: .bold))
                     .foregroundStyle(AppTheme.primaryText)
                 Text(language.text("settings.subtitle"))
@@ -110,7 +85,7 @@ struct SettingsView: View {
                         HStack {
                             Text(option.displayName)
                                 .font(.system(size: 14, weight: .semibold))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(AppTheme.primaryText)
                             Spacer()
                             if draftLanguageCode == option.rawValue {
                                 Image(systemName: "checkmark.circle.fill")
@@ -120,11 +95,8 @@ struct SettingsView: View {
                         .padding(.vertical, 11)
                     }
                     .buttonStyle(.plain)
-
                     if option.id != AppLanguage.allCases.last?.id {
-                        Rectangle()
-                            .fill(AppTheme.hairline)
-                            .frame(height: 0.5)
+                        Rectangle().fill(AppTheme.hairline).frame(height: 0.5)
                     }
                 }
             }
@@ -134,18 +106,18 @@ struct SettingsView: View {
     private var streamerSection: some View {
         settingsCard(title: language.text("settings.streamer_mode"), icon: "record.circle") {
             HStack(spacing: 10) {
-                Image(systemName: savedStreamerMode ? "record.circle.fill" : "record.circle")
+                Image(systemName: draftStreamerMode ? "record.circle.fill" : "record.circle")
                     .foregroundStyle(AppTheme.accent)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(language.text("settings.streamer_mode"))
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(AppTheme.primaryText)
-                    Text(savedStreamerMode ? language.text("settings.streamer_on") : language.text("settings.streamer_off"))
+                    Text(draftStreamerMode ? language.text("settings.streamer_on") : language.text("settings.streamer_off"))
                         .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(AppTheme.secondaryText)
                 }
                 Spacer()
-                Toggle("", isOn: $savedStreamerMode)
+                Toggle("", isOn: $draftStreamerMode)
                     .labelsHidden()
                     .tint(AppTheme.accent)
             }
@@ -158,71 +130,22 @@ struct SettingsView: View {
             settingRow(language.text("settings.ios_version"), "\(AppInfo.osVersion) (\(AppInfo.osBuild))")
             settingRow(
                 language.text("settings.current_version"),
-                language.text(ExploitSupportPolicy.isSupported(major: ProcessInfo.processInfo.operatingSystemVersion.majorVersion, minor: ProcessInfo.processInfo.operatingSystemVersion.minorVersion, patch: ProcessInfo.processInfo.operatingSystemVersion.patchVersion, build: AppInfo.osBuild) ? "settings.supported" : "settings.unsupported")
+                ExploitSupportPolicy.isSupported(
+                    major: ProcessInfo.processInfo.operatingSystemVersion.majorVersion,
+                    minor: ProcessInfo.processInfo.operatingSystemVersion.minorVersion,
+                    patch: ProcessInfo.processInfo.operatingSystemVersion.patchVersion,
+                    build: AppInfo.osBuild
+                ) ? language.text("settings.supported") : language.text("settings.unsupported")
             )
-        }
-    }
-
-    private var licenseSection: some View {
-        settingsCard(title: "License", icon: "key.fill") {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Switching to a new device? Reset this device to free up your license slot, then activate your key on the new device.")
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(AppTheme.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                if let resetError {
-                    Text(resetError)
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundStyle(.orange)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-
-                Button(role: .destructive) {
-                    showResetConfirm = true
-                } label: {
-                    HStack(spacing: 8) {
-                        if isResetting {
-                            ProgressView().tint(.red)
-                        } else {
-                            Image(systemName: "arrow.triangle.2.circlepath")
-                        }
-                        Text("Reset This Device")
-                    }
-                    .font(.system(size: 14, weight: .semibold))
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 44)
-                    .background(Color.red.opacity(0.12), in: Capsule())
-                }
-                .buttonStyle(.plain)
-                .disabled(isResetting)
-            }
-        }
-        .alert("Reset This Device?", isPresented: $showResetConfirm) {
-            Button("Cancel", role: .cancel) {}
-            Button("Reset", role: .destructive) {
-                Task { await performReset() }
-            }
-        } message: {
-            Text("This signs you out here and frees your license slot for another device. You'll need to re-enter your key to use this device again.")
-        }
-    }
-
-    private func performReset() async {
-        resetError = nil
-        isResetting = true
-        defer { isResetting = false }
-        do {
-            try await session.resetDevice()
-            dismiss()
-        } catch {
-            resetError = "Couldn't reset this device. Try again."
         }
     }
 
     private var saveButton: some View {
         Button {
-            saveSettings()
+            savedLanguageCode = AppLanguage(rawValue: draftLanguageCode)?.rawValue ?? AppLanguage.english.rawValue
+            savedStreamerMode = draftStreamerMode
+            showSaved = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { dismiss() }
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: showSaved ? "checkmark.circle.fill" : "checkmark")
@@ -232,33 +155,25 @@ struct SettingsView: View {
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity)
             .frame(height: 54)
-            .background(Color(hex: draftAccentHex), in: Capsule())
+            .background(AppTheme.accent, in: Capsule())
         }
         .buttonStyle(.plain)
     }
 
-    private func settingsCard<Content: View>(
-        title: String,
-        icon: String,
-        @ViewBuilder content: () -> Content
-    ) -> some View {
+    private func settingsCard<Content: View>(title: String, icon: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 9) {
-                Image(systemName: icon)
-                    .foregroundStyle(AppTheme.accent)
+                Image(systemName: icon).foregroundStyle(AppTheme.accent)
                 Text(title)
                     .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.primaryText)
                 Spacer()
             }
             content()
         }
         .padding(16)
         .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .stroke(AppTheme.hairline, lineWidth: 0.5)
-        }
+        .overlay { RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(AppTheme.hairline, lineWidth: 0.5) }
     }
 
     private func settingRow(_ title: String, _ value: String) -> some View {
@@ -271,23 +186,6 @@ struct SettingsView: View {
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(AppTheme.primaryText)
                 .multilineTextAlignment(.trailing)
-        }
-    }
-
-    private func saveSettings() {
-        guard let normalized = Color.normalizedHex(draftAccentHex),
-              Color.isAllowedAccentHex(normalized) else {
-            invalidColor = true
-            return
-        }
-
-        savedLanguageCode = AppLanguage(rawValue: draftLanguageCode)?.rawValue ?? AppLanguage.english.rawValue
-        savedAccentHex = normalized
-        savedAppearance = draftAppearance == "light" ? "light" : "dark"
-        showSaved = true
-
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) {
-            dismiss()
         }
     }
 }
