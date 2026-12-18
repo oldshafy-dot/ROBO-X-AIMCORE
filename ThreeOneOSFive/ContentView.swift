@@ -51,7 +51,12 @@ struct ContentView: View {
     }
 
     private func packageIDs(_ functions: [ContentCategoryFunctionDescriptor]) -> Set<String> {
-        Set(functions.map { $0.packageID.lowercased() })
+        Set(
+            functions.compactMap { function in
+                guard let uuid = UUID(uuidString: function.packageID) else { return nil }
+                return uuid.uuidString.lowercased()
+            }
+        )
     }
 
     private func category(with id: String?) -> ContentCategoryDescriptor? {
