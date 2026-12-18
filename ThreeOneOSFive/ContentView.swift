@@ -20,6 +20,7 @@ struct ContentView: View {
     @AppStorage(AppTheme.accentStorageKey) private var accentHex = AppTheme.defaultAccentHex
     @AppStorage(AppTheme.appearanceStorageKey) private var appearance = AppTheme.defaultAppearance
     @State private var profileCountdownNow = Date()
+    @State private var showSignOutConfirmation = false
 
     private var busy: Bool { store.isBusy || controller.isWorking }
     private var items: [PatchLibraryItem] { store.items }
@@ -718,8 +719,14 @@ struct ContentView: View {
             }
             .buttonStyle(.plain)
 
+            Text("Resetting removes the current device binding. You can bind this key to another device afterward.")
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(AppTheme.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 14)
+
             Button {
-                licenseSession.logout()
+                showSignOutConfirmation = true
             } label: {
                 HStack(spacing: 12) {
                     VitaProfileIcon(systemName: "rectangle.portrait.and.arrow.right", tint: AppTheme.accent)
@@ -739,6 +746,18 @@ struct ContentView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(language.text("common.sign_out"))
+            .confirmationDialog(
+                "Sign out?",
+                isPresented: $showSignOutConfirmation,
+                titleVisibility: .visible
+            ) {
+                Button("Sign Out", role: .destructive) {
+                    licenseSession.logout()
+                }
+                Button("Cancel", role: .cancel) { }
+            } message: {
+                Text("You will need to activate the key again to use this app on this device.")
+            }
         }
         .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { value in
             profileCountdownNow = value
