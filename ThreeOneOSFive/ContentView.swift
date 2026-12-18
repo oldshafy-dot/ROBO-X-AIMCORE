@@ -12,8 +12,8 @@ struct ContentView: View {
     @StateObject private var controller = VitaPatchController()
     @State private var tab: VitaTab = .home
     @State private var selectedGameID: String?
-    @State private var selectedCategory: String?
-    @State private var selectedSubcategory: String?
+    @State private var selectedCategoryID: String?
+    @State private var selectedSubcategoryID: String?
     @State private var pendingPatchID: UUID?
     @State private var pendingOpen: Bool?
     @State private var showSettings = false
@@ -31,26 +31,13 @@ struct ContentView: View {
         return availableGames.first(where: { $0.id == selectedGameID })
     }
 
-    private func items(for game: ContentGameDescriptor, category: String? = nil, subcategory: String? = nil) -> [PatchLibraryItem] {
+    private func items(for game: ContentGameDescriptor, packageIDs: Set<String>? = nil) -> [PatchLibraryItem] {
         items
             .filter { item in
                 let metadata = ContentFunctionMetadataStore.metadata(for: item.id)
                 guard (metadata?.gameSlug ?? "free-fire") == game.slug else { return false }
-                if let category {
-                    if category == "__none__" {
-                        if clean(metadata?.category) != nil { return false }
-                    } else if clean(metadata?.category) != category {
-                        return false
-                    }
-                }
-                if let subcategory {
-                    if subcategory == "__none__" {
-                        if clean(metadata?.subcategory) != nil { return false }
-                    } else if clean(metadata?.subcategory) != subcategory {
-                        return false
-                    }
-                }
-                return true
+                guard let packageIDs else { return true }
+                return packageIDs.contains(item.id.uuidString.lowercased())
             }
             .sorted { left, right in
                 let leftSort = ContentFunctionMetadataStore.metadata(for: left.id)?.sort ?? .max
@@ -61,6 +48,25 @@ struct ContentView: View {
                         BundledFunctionCatalog.displayName(for: right)
                     ) == .orderedAscending
             }
+    }
+
+    private func packageIDs(_ functions: [ContentCategoryFunctionDescriptor]) -> Set<String> {
+        Set(functions.map { $0.packageID.lowercased() })
+    }
+
+    private func category(with id: String?) -> ContentCategoryDescriptor? {
+        guard let id else { return nil }
+        return contentUpdates.categories.first(where: { $0.id == id })
+    }
+
+    private func subcategory(with id: String?) -> ContentCategoryDescriptor? {
+        guard let id else { return nil }
+        for parent in contentUpdates.categories {
+            if let child = parent.subcategories.first(where: { $0.id == id }) {
+                return child
+            }
+        }
+        return nil
     }
 
     var body: some View {
@@ -140,6 +146,11 @@ struct ContentView: View {
             guard phase == .active else { return }
             Task { await contentUpdates.checkForUpdates(session: licenseSession, store: store) }
         }
+        .task(id: selectedGame?.bundleID) {
+            if let game = selectedGame {
+                await contentUpdates.refreshCategories(for: game, session: licenseSession)
+            }
+        }
         .task {
             // Fetch the dashboard notice only after the license gate has opened.
             // A notice configured in the dashboard is shown as a modal on app entry.
@@ -196,8 +207,8 @@ struct ContentView: View {
                 ForEach(availableGames) { game in
                     Button {
                         selectedGameID = game.id
-                        selectedCategory = nil
-                        selectedSubcategory = nil
+                        selectedCategoryID = nil
+                        selectedSubcategoryID = nil
                     } label: {
                         HStack(spacing: 14) {
                             ContentGameIcon(game: game, size: 52)
@@ -238,116 +249,176 @@ struct ContentView: View {
     }
 
     private func functionPage(for game: ContentGameDescriptor) -> some View {
+        Group {
+            if let subcategory = subcategory(with: selectedSubcategoryID) {
+                hierarchyPage(
+                    title: subcategory.name,
+                    icon: subcategory.icon,
+                    backTitle: category(with: subcategory.parentId)?.name ?? game.name,
+                    onBack: {
+                        selectedSubcategoryID = nil
+                    },
+                    functions: items(for: game, packageIDs: packageIDs(subcategory.functions)),
+                    children: []
+                )
+            } else if let category = category(with: selectedCategoryID) {
+                hierarchyPage(
+                    title: category.name,
+                    icon: category.icon,
+                    backTitle: game.name,
+                    onBack: {
+                        selectedCategoryID = nil
+                        selectedSubcategoryID = nil
+                    },
+                    functions: items(for: game, packageIDs: packageIDs(category.functions)),
+                    children: category.subcategories
+                )
+            } else {
+                VStack(alignment: .leading, spacing: 20) {
+                    HStack(spacing: 12) {
+                        ContentGameIcon(game: game, size: 48)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(game.name)
+                                .font(.system(size: 20, weight: .bold))
+                                .foregroundStyle(AppTheme.primaryText)
+                            Text(language.text("common.functions").uppercased())
+                                .font(.system(size: 11, weight: .bold))
+                                .tracking(1.0)
+                                .foregroundStyle(AppTheme.accent)
+                        }
+                        Spacer()
+                        Button {
+                            showSettings = true
+                        } label: {
+                            Image(systemName: "gearshape.fill")
+                                .font(.system(size: 14, weight: .semibold))
+                                .foregroundStyle(AppTheme.accent)
+                                .frame(width: 34, height: 34)
+                                .background(AppTheme.accent.opacity(0.12), in: Circle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(language.text("common.settings"))
+
+                        Button(language.text("common.change")) {
+                            selectedGameID = nil
+                            selectedCategoryID = nil
+                            selectedSubcategoryID = nil
+                        }
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(AppTheme.accent)
+                    }
+
+                    let direct = contentUpdates.categories
+                        .flatMap { _ in [] as [ContentCategoryFunctionDescriptor] }
+
+                    functionList(
+                        items(
+                            for: game,
+                            packageIDs: directFunctionIDs(for: game)
+                        )
+                    )
+
+                    categoryGrid(contentUpdates.categories.filter { $0.parentId == nil })
+                }
+            }
+        }
+    }
+
+    private func directFunctionIDs(for game: ContentGameDescriptor) -> Set<String> {
+        _ = game
+        return contentUpdates.directFunctionIDs
+    }
+
+    private func hierarchyPage(
+        title: String,
+        icon: String,
+        backTitle: String,
+        onBack: @escaping () -> Void,
+        functions: [PatchLibraryItem],
+        children: [ContentCategoryDescriptor]
+    ) -> some View {
         VStack(alignment: .leading, spacing: 20) {
             HStack(spacing: 12) {
-                ContentGameIcon(game: game, size: 48)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(game.name)
-                        .font(.system(size: 20, weight: .bold))
+                Button(action: onBack) {
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 15, weight: .bold))
                         .foregroundStyle(AppTheme.primaryText)
-                    Text(language.text("common.functions").uppercased())
-                        .font(.system(size: 11, weight: .bold))
-                        .tracking(1.0)
-                        .foregroundStyle(AppTheme.accent)
-                }
-                Spacer()
-                Button {
-                    showSettings = true
-                } label: {
-                    Image(systemName: "gearshape.fill")
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(AppTheme.accent)
-                        .frame(width: 34, height: 34)
-                        .background(AppTheme.accent.opacity(0.12), in: Circle())
+                        .frame(width: 36, height: 36)
+                        .background(AppTheme.card, in: Circle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(language.text("common.settings"))
 
-                Button(language.text("common.change")) {
-                    selectedGameID = nil
-                    selectedCategory = nil
-                    selectedSubcategory = nil
+                categoryIcon(icon, size: 48)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(.system(size: 20, weight: .bold))
+                        .foregroundStyle(AppTheme.primaryText)
+                    Text(backTitle)
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(AppTheme.secondaryText)
                 }
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(AppTheme.accent)
+                Spacer()
             }
-            categoryPicker(for: game)
-            functionList(items(for: game, category: selectedCategory, subcategory: selectedSubcategory))
+
+            functionList(functions)
+
+            categoryGrid(children)
         }
     }
 
-    private func categoryPicker(for game: ContentGameDescriptor) -> some View {
-        let rows = items(for: game)
-        let categories = categoryNames(from: rows)
-        let subcategories = subcategoryNames(from: rows, category: selectedCategory)
+    private func categoryGrid(_ categories: [ContentCategoryDescriptor]) -> some View {
+        guard !categories.isEmpty else {
+            return AnyView(EmptyView())
+        }
 
-        return VStack(alignment: .leading, spacing: 10) {
-            Text("CATEGORIES")
-                .font(.system(size: 11, weight: .bold))
-                .tracking(1.0)
+        return AnyView(
+            LazyVGrid(
+                columns: [
+                    GridItem(.flexible(), spacing: 12),
+                    GridItem(.flexible(), spacing: 12)
+                ],
+                spacing: 12
+            ) {
+                ForEach(categories) { category in
+                    Button {
+                        selectedCategoryID = category.parentId == nil ? category.id : selectedCategoryID
+                        selectedSubcategoryID = category.parentId == nil ? nil : category.id
+                    } label: {
+                        VStack(spacing: 12) {
+                            categoryIcon(category.icon, size: 68)
+                            Text(category.name)
+                                .font(.system(size: 15, weight: .bold))
+                                .foregroundStyle(AppTheme.primaryText)
+                                .lineLimit(2)
+                                .multilineTextAlignment(.center)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .frame(minHeight: 148)
+                        .padding(14)
+                        .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        )
+    }
+
+    @ViewBuilder
+    private func categoryIcon(_ icon: String, size: CGFloat) -> some View {
+        if let image = uploadedImage(icon) {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFit()
+                .frame(width: size, height: size)
+                .clipShape(RoundedRectangle(cornerRadius: size * 0.22, style: .continuous))
+        } else {
+            Image(systemName: icon.isEmpty ? "folder.fill" : icon)
+                .font(.system(size: size * 0.46, weight: .semibold))
                 .foregroundStyle(AppTheme.accent)
-
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(categories, id: \.self) { category in
-                        categoryChip(category, selected: selectedCategory == category) {
-                            selectedCategory = category
-                            selectedSubcategory = nil
-                        }
-                    }
-                }
-            }
-
-            if let selectedCategory, !selectedCategory.isEmpty, !subcategories.isEmpty {
-                Text("SUBCATEGORIES")
-                    .font(.system(size: 11, weight: .bold))
-                    .tracking(1.0)
-                    .foregroundStyle(AppTheme.secondaryText)
-                    .padding(.top, 2)
-
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        ForEach(subcategories, id: \.self) { subcategory in
-                            categoryChip(subcategory, selected: selectedSubcategory == subcategory) {
-                                selectedSubcategory = subcategory
-                            }
-                        }
-                    }
-                }
-            }
+                .frame(width: size, height: size)
+                .background(AppTheme.pageBackground, in: RoundedRectangle(cornerRadius: size * 0.22, style: .continuous))
         }
-    }
-
-    private func categoryChip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(selected ? AppTheme.pageBackground : AppTheme.primaryText)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 9)
-                .background(selected ? AppTheme.accent : AppTheme.card, in: Capsule())
-        }
-        .buttonStyle(.plain)
-    }
-
-    private func categoryNames(from rows: [PatchLibraryItem]) -> [String] {
-        var seen = Set<String>()
-        return rows.compactMap { item in
-            let value = clean(ContentFunctionMetadataStore.metadata(for: item.id)?.category)
-            guard let value, seen.insert(value).inserted else { return nil }
-            return value
-        }.sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
-    }
-
-    private func subcategoryNames(from rows: [PatchLibraryItem], category: String?) -> [String] {
-        var seen = Set<String>()
-        return rows.compactMap { item in
-            guard let metadata = ContentFunctionMetadataStore.metadata(for: item.id),
-                  category == nil || clean(metadata.category) == category else { return nil }
-            let value = clean(metadata.subcategory)
-            guard let value, seen.insert(value).inserted else { return nil }
-            return value
-        }.sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
     }
 
     private func functionList(
