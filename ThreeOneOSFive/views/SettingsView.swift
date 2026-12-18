@@ -46,6 +46,9 @@ struct SettingsView: View {
                     .frame(maxWidth: .infinity)
                 }
                 .scrollIndicators(.hidden)
+                .scrollBounceBehavior(.always)
+                .safeAreaPadding(.bottom, 90)
+                .frame(maxHeight: .infinity)
             }
             .toolbar(.hidden, for: .navigationBar)
         }
@@ -59,15 +62,6 @@ struct SettingsView: View {
         VStack(spacing: 14) {
             AppLogoVideo(size: 86)
             HStack(spacing: 12) {
-                Button { dismiss() } label: {
-                Image(systemName: "chevron.left")
-                    .font(.system(size: 17, weight: .bold))
-                    .foregroundStyle(AppTheme.primaryText)
-                    .frame(width: 38, height: 38)
-                    .background(Color.white.opacity(0.07), in: Circle())
-            }
-            .buttonStyle(.plain)
-
                 VStack(alignment: .leading, spacing: 3) {
                     Text("ROBO iOS")
                         .font(.system(size: 30, weight: .heavy))
