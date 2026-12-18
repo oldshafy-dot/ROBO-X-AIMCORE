@@ -615,7 +615,7 @@ struct VitaLiquidTabBar: View {
                 Text(language.text(
                     tab == .home
                         ? "common.functions"
-                        : (tab == .info ? "tab.account" : "settings.title")
+                        : (tab == .info ? "tab.account" : "Settings")
                 ))
                     .font(.system(size: 12, weight: .bold))
                     .lineLimit(1)
@@ -639,7 +639,7 @@ struct VitaLiquidTabBar: View {
         .accessibilityLabel(language.text(
             tab == .home
                 ? "common.functions"
-                : (tab == .info ? "tab.account" : "settings.title")
+                : (tab == .info ? "tab.account" : "Settings")
         ))
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
