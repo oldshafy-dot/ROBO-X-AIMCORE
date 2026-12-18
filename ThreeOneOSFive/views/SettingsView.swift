@@ -66,24 +66,7 @@ struct SettingsView: View {
             .toolbar(.hidden, for: .navigationBar)
         }
         .preferredColorScheme(draftAppearance == "light" ? .light : .dark)
-        .onAppear {
-            let validLanguage = AppLanguage(rawValue: savedLanguageCode)
-            if validLanguage == nil {
-                savedLanguageCode = AppLanguage.english.rawValue
-            }
-            let validAccent = Color.normalizedHex(savedAccentHex).flatMap {
-                Color.isAllowedAccentHex($0) ? $0 : nil
-            } ?? AppTheme.defaultAccentHex
-
-            if validAccent != savedAccentHex {
-                savedAccentHex = validAccent
-            }
-
-            draftLanguageCode = (validLanguage ?? .english).rawValue
-            draftAccentHex = validAccent
-            draftAppearance = savedAppearance == "light" ? "light" : "dark"
-        }
-        .alert(language.text("settings.invalid_color"), isPresented: $invalidColor) {
+        .onAppear {\n            draftLanguageCode = AppLanguage(rawValue: savedLanguageCode)?.rawValue ?? AppLanguage.english.rawValue\n        }\n        .alert(language.text("settings.invalid_color"), isPresented: $invalidColor) {
             Button(language.text("common.done"), role: .cancel) {}
         } message: {
             Text(language.text("settings.invalid_color_message"))
@@ -115,90 +98,6 @@ struct SettingsView: View {
 
             Spacer()
         }
-    }
-
-    private var accentSection: some View {
-        settingsCard(title: language.text("settings.accent_color"), icon: "paintpalette.fill") {
-            HStack(spacing: 12) {
-                Circle()
-                    .fill(Color(hex: draftAccentHex))
-                    .frame(width: 34, height: 34)
-                    .overlay(Circle().stroke(Color.white.opacity(0.18), lineWidth: 1))
-                Text(draftAccentHex.uppercased())
-                    .font(.system(size: 13, weight: .semibold, design: .monospaced))
-                    .foregroundStyle(AppTheme.primaryText)
-                Spacer()
-            }
-
-            HStack(spacing: 10) {
-                ForEach(presets, id: \.hex) { preset in
-                    Button {
-                        draftAccentHex = preset.hex
-                    } label: {
-                        VStack(spacing: 7) {
-                            Circle()
-                                .fill(Color(hex: preset.hex))
-                                .frame(width: 34, height: 34)
-                                .overlay {
-                                    if draftAccentHex.caseInsensitiveCompare(preset.hex) == .orderedSame {
-                                        Circle().stroke(.white, lineWidth: 2)
-                                        Image(systemName: "checkmark")
-                                            .font(.system(size: 12, weight: .bold))
-                                            .foregroundStyle(.white)
-                                    }
-                                }
-                            Text(language.text("settings.color_\(preset.name.lowercased())"))
-                                .font(.system(size: 11, weight: .semibold))
-                                .foregroundStyle(AppTheme.secondaryText)
-                        }
-                        .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-
-            Text(language.text("settings.no_black"))
-                .font(.system(size: 11))
-                .foregroundStyle(AppTheme.tertiaryText)
-        }
-    }
-
-    private var appearanceSection: some View {
-        settingsCard(title: language.text("settings.appearance"), icon: "circle.lefthalf.filled") {
-            HStack(spacing: 10) {
-                appearanceButton(title: language.text("settings.dark_mode"), icon: "moon.fill", value: "dark")
-                appearanceButton(title: language.text("settings.light_mode"), icon: "sun.max.fill", value: "light")
-            }
-        }
-    }
-
-    private func appearanceButton(title: String, icon: String, value: String) -> some View {
-        Button {
-            draftAppearance = value
-        } label: {
-            VStack(spacing: 8) {
-                Image(systemName: icon)
-                    .font(.system(size: 18, weight: .semibold))
-                Text(title)
-                    .font(.system(size: 12, weight: .semibold))
-                if draftAppearance == value {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: 13, weight: .bold))
-                        .foregroundStyle(AppTheme.accent)
-                } else {
-                    Color.clear.frame(height: 13)
-                }
-            }
-            .foregroundStyle(AppTheme.primaryText)
-            .frame(maxWidth: .infinity)
-            .frame(height: 92)
-            .background(AppTheme.controlFill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .stroke(draftAppearance == value ? AppTheme.accent.opacity(0.65) : AppTheme.hairline, lineWidth: 1)
-            }
-        }
-        .buttonStyle(.plain)
     }
 
     private var languageSection: some View {
