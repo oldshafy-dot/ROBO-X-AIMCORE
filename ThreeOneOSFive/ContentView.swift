@@ -150,29 +150,16 @@ struct ContentView: View {
         .onChange(of: scenePhase) { phase in
             guard phase == .active else { return }
             Task {
-                await preloadCategoriesForAppPicker()
                 await contentUpdates.checkForUpdates(session: licenseSession, store: store)
             }
         }
-        .task(id: selectedGame?.bundleID) {
-            guard let game = selectedGame else { return }
-            await contentUpdates.refreshCategories(for: game, session: licenseSession)
-        }
         .task {
-            // Keep the app picker visible on startup. Preload the first app's
-            // categories without automatically opening Free Fire.
-            await preloadCategoriesForAppPicker()
-
-            // Fetch the dashboard notice only after the license gate has opened.
+            // Categories are local data from the last successfully installed
+            // signed update. They are never refreshed from the live categories API.
             await licenseSession.fetchLoginNotice()
             showOnlineNotice = licenseSession.loginNotice != nil
             await contentUpdates.checkForUpdates(session: licenseSession, store: store)
         }
-    }
-
-    private func preloadCategoriesForAppPicker() async {
-        guard selectedGameID == nil, let firstGame = availableGames.first else { return }
-        await contentUpdates.refreshCategories(for: firstGame, session: licenseSession)
     }
 
     private func pageScroll<Content: View>(_ content: Content) -> some View {
