@@ -136,6 +136,8 @@ final class ContentUpdateController: ObservableObject {
            let saved = try? JSONDecoder().decode(ContentCategoriesResponse.self, from: data) {
             categories = saved.categories
             directFunctionIDs = Set(saved.directFunctions.map { $0.packageID.lowercased() })
+        } else {
+            restoreCategoriesFromInstalledRelease()
         }
     }
 
@@ -213,6 +215,46 @@ final class ContentUpdateController: ObservableObject {
                 categories = []
                 directFunctionIDs = []
                 log("content: categories request failed")
+            }
+        }
+    }
+
+    private func restoreCategoriesFromInstalledRelease() {
+        guard let base = try? FileManager.default.url(
+            for: .applicationSupportDirectory,
+            in: .userDomainMask,
+            appropriateFor: nil,
+            create: false
+        ) else { return }
+
+        let directory = base
+            .appendingPathComponent("VitaMods", isDirectory: true)
+            .appendingPathComponent("ContentReleases", isDirectory: true)
+
+        guard let files = try? FileManager.default.contentsOfDirectory(
+            at: directory,
+            includingPropertiesForKeys: [.contentModificationDateKey],
+            options: [.skipsHiddenFiles]
+        ) else { return }
+
+        let decoder = JSONDecoder()
+        var newest: (version: String, snapshot: ContentCategoriesResponse)?
+
+        for file in files where file.pathExtension == "json" {
+            guard let data = try? Data(contentsOf: file),
+                  let manifest = try? decoder.decode(ContentReleaseManifest.self, from: data),
+                  let snapshot = manifest.categories else { continue }
+
+            if newest == nil || manifest.version.compare(newest!.version, options: .numeric) == .orderedDescending {
+                newest = (manifest.version, snapshot)
+            }
+        }
+
+        if let newest {
+            categories = newest.snapshot.categories
+            directFunctionIDs = Set(newest.snapshot.directFunctions.map { $0.packageID.lowercased() })
+            if let data = try? JSONEncoder().encode(newest.snapshot) {
+                UserDefaults.standard.set(data, forKey: Self.categoriesKey)
             }
         }
     }
