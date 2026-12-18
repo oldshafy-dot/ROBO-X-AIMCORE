@@ -78,3 +78,7 @@ jobs:
           name: build-log
           path: build.log
           if-no-files-found: ignore
+
+      - name: Build verification marker
+        if: success()
+        run: echo "BUILD_VERIFIED_SUCCESSFULLY"
