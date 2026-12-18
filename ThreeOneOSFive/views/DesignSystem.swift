@@ -646,7 +646,7 @@ struct VitaLiquidTabBar: View {
 }
 
 struct VitaBannerVideo: UIViewRepresentable, Equatable {
-    @Environment(\\.scenePhase) private var scenePhase
+    @Environment(\.scenePhase) private var scenePhase
     var isPlaying: Bool
     var resourceName: String = "banner"
 
