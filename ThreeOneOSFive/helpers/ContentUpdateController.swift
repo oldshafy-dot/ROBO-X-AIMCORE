@@ -114,6 +114,7 @@ final class ContentUpdateController: ObservableObject {
 
     private static let pendingRequiredKey = "vita.content.pending-required.v1"
     private static let gamesKey = "robo.content.games.v1"
+    private static let categoriesKey = "robo.content.categories.v1"
     private var lastCheckAt: Date?
 
     init() {
@@ -129,6 +130,12 @@ final class ContentUpdateController: ObservableObject {
             games = saved
         } else {
             games = ContentGameDescriptor.defaults
+        }
+
+        if let data = UserDefaults.standard.data(forKey: Self.categoriesKey),
+           let saved = try? JSONDecoder().decode(ContentCategoriesResponse.self, from: data) {
+            categories = saved.categories
+            directFunctionIDs = Set(saved.directFunctions.map { $0.packageID.lowercased() })
         }
     }
 
@@ -158,6 +165,7 @@ final class ContentUpdateController: ObservableObject {
                 publicKey: session.manifestPublicKey
             )
             guard !isInstalled(manifest) else {
+                applyCategories(from: manifest.categories)
                 if requiredRelease?.releaseID == manifest.releaseID {
                     setRequiredRelease(nil)
                 }
@@ -327,7 +335,17 @@ final class ContentUpdateController: ObservableObject {
             }
         }
         lastInstalledVersion = manifest.version
+        applyCategories(from: manifest.categories)
         store.reload()
+    }
+
+    private func applyCategories(from snapshot: ContentCategoriesResponse?) {
+        guard let snapshot else { return }
+        categories = snapshot.categories
+        directFunctionIDs = Set(snapshot.directFunctions.map { $0.packageID.lowercased() })
+        if let data = try? JSONEncoder().encode(snapshot) {
+            UserDefaults.standard.set(data, forKey: Self.categoriesKey)
+        }
     }
 
     private func verify(
