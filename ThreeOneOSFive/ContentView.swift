@@ -115,7 +115,7 @@ struct ContentView: View {
                 .environmentObject(appState)
         }
         .alert(
-            "SIFUx CORE",
+            "Robo iOS",
             isPresented: Binding(
                 get: { controller.message != nil },
                 set: { if !$0 { controller.message = nil } }
@@ -626,7 +626,7 @@ struct ContentView: View {
             HStack(spacing: 14) {
                 AppLogo(size: 52)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("SIFUx CORE")
+                    Text("Robo iOS")
                         .font(.system(size: 22, weight: .bold))
                         .foregroundStyle(AppTheme.primaryText)
                     Text(language.text("common.play_beyond_limits"))
@@ -656,9 +656,9 @@ struct ContentView: View {
                         case .verifiedKernelAccess:
                             return language.text("common.ready_to_use")
                         case .uiOnly:
-                            return "UI supported; target access is not verified"
+                            return language.text("common.supported")
                         case .unsupported:
-                            return language.text("common.ios_not_supported")
+                            return language.text("common.unsupported")
                         }
                     }(),
                     badge: {
@@ -666,7 +666,7 @@ struct ContentView: View {
                         case .verifiedKernelAccess:
                             return language.text("common.supported")
                         case .uiOnly:
-                            return "UI Only"
+                            return language.text("common.supported")
                         case .unsupported:
                             return language.text("common.unsupported")
                         }
@@ -702,7 +702,7 @@ struct ContentView: View {
                 VitaProfileRow(
                     icon: "info.circle.fill",
                     title: language.text("common.name"),
-                    value: "SIFUx CORE"
+                    value: "Robo iOS"
                 )
                 VitaProfileRow(
                     icon: "square.stack.3d.up.fill",
@@ -716,15 +716,30 @@ struct ContentView: View {
                 VitaProfileRow(
                     icon: "person.fill",
                     title: "Developer Name",
-                    value: "SIFU IOS"
-                )
-                infoLinkRow(
-                    title: "Telegram",
-                    subtitle: "@sifu_ios",
-                    icon: "paperplane.fill",
-                    url: "https://t.me/sifu_ios"
+                    value: "Shafay"
                 )
             }
+
+            Button {
+                Task { try? await licenseSession.resetDevice() }
+            } label: {
+                HStack(spacing: 12) {
+                    VitaProfileIcon(systemName: "arrow.triangle.2.circlepath", tint: AppTheme.accent)
+                    Text("Reset Device")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(AppTheme.accent)
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 11)
+                .frame(minHeight: 56)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(
+                    Color.white.opacity(0.06),
+                    in: RoundedRectangle(cornerRadius: 24, style: .continuous)
+                )
+            }
+            .buttonStyle(.plain)
 
             Button {
                 licenseSession.logout()
@@ -768,7 +783,7 @@ struct ContentView: View {
             HStack(spacing: 14) {
                 AppLogo(size: 52)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("SIFUx CORE")
+                    Text("Robo iOS")
                         .font(.system(size: 22, weight: .bold))
                         .foregroundStyle(AppTheme.primaryText)
                     Text(language.text("common.play_beyond_limits").uppercased())
@@ -779,17 +794,6 @@ struct ContentView: View {
                 Spacer(minLength: 0)
             }
 
-            VStack(alignment: .leading, spacing: 8) {
-                VitaSectionHeader(title: "Contact")
-                VitaProfileCard {
-                    infoLinkRow(
-                        title: "Telegram",
-                        subtitle: "@sifu_ios",
-                        icon: "paperplane.fill",
-                        url: "https://t.me/sifu_ios"
-                    )
-                }
-            }
         }
     }
 
