@@ -997,6 +997,11 @@ private struct OnlineNoticePopup: View {
             }
             .frame(maxWidth: 360)
             .background(Color.clear)
+            .overlay {
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .stroke(Color.white.opacity(0.18), lineWidth: 0.8)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
             .padding(.horizontal, 28)
         }
         .accessibilityAddTraits(.isModal)
