@@ -693,10 +693,12 @@ final class VitaBannerPlayerView: UIView {
     }
 
     func setPlaying(_ playing: Bool) {
-        guard wantsPlayback != playing else { return }
         wantsPlayback = playing
 
         if playing {
+            if player == nil {
+                load()
+            }
             playerLayerView.player = player
             player?.isMuted = false
             player?.volume = 1
