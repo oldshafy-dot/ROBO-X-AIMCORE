@@ -46,8 +46,6 @@ struct SettingsView: View {
                     .frame(maxWidth: .infinity)
                 }
                 .scrollIndicators(.hidden)
-                .scrollBounceBehavior(.always)
-                .safeAreaPadding(.bottom, 90)
                 .frame(maxHeight: .infinity)
             }
             .toolbar(.hidden, for: .navigationBar)
