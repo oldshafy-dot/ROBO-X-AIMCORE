@@ -69,7 +69,7 @@ struct SettingsView: View {
             .buttonStyle(.plain)
 
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Robo iOS")
+                    Text("ROBO iOS")
                         .font(.system(size: 30, weight: .heavy))
                     .foregroundStyle(AppTheme.primaryText)
                 Text(language.text("settings.subtitle"))
@@ -159,10 +159,10 @@ struct SettingsView: View {
                 Text(showSaved ? language.text("settings.saved") : language.text("settings.save"))
             }
             .font(.system(size: 16, weight: .bold))
-            .foregroundStyle(.white)
+            .foregroundStyle(.black)
             .frame(maxWidth: .infinity)
             .frame(height: 54)
-            .background(AppTheme.accent, in: Capsule())
+            .background(Color.white, in: Capsule())
         }
         .buttonStyle(.plain)
     }
