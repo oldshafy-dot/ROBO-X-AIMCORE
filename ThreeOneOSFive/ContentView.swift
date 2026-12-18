@@ -77,6 +77,10 @@ struct ContentView: View {
     var body: some View {
         ZStack {
             AppTheme.pageBackground.ignoresSafeArea()
+            VitaBannerVideo(isPlaying: true, resourceName: "background")
+                .ignoresSafeArea()
+                .scaleEffect(1.04)
+            Color.black.opacity(0.16).ignoresSafeArea()
             FallingStarsBackground()
 
             pageScroll(homeGamesPage)
