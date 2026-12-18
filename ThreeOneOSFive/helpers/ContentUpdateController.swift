@@ -107,6 +107,7 @@ final class ContentUpdateController: ObservableObject {
     @Published var errorMessage: String?
     @Published private(set) var lastInstalledVersion: String?
     @Published private(set) var games: [ContentGameDescriptor]
+    @Published private(set) var categories: [ContentCategoryDescriptor] = []
     @Published private(set) var hasVerifiedPolicy = false
     @Published private(set) var integrityCompromised = false
 
@@ -186,6 +187,22 @@ final class ContentUpdateController: ObservableObject {
             hasVerifiedPolicy = false
             lastCheckAt = nil
             errorMessage = error.localizedDescription
+        }
+    }
+
+    func refreshCategories(
+        for game: ContentGameDescriptor,
+        session: LicenseSessionController
+    ) async {
+        do {
+            let response = try await session.fetchCategories(bundleID: game.bundleID)
+            guard !Task.isCancelled else { return }
+            categories = response.categories
+        } catch {
+            if !Task.isCancelled {
+                categories = []
+                log("content: categories request failed")
+            }
         }
     }
 
