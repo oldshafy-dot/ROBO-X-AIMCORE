@@ -268,6 +268,43 @@ struct ContentGameDescriptor: Codable, Identifiable, Equatable, Hashable {
     }
 }
 
+struct ContentCategoryFunctionDescriptor: Codable, Equatable, Hashable {
+    let packageID: String
+    let name: String
+    let description: String
+    let icon: String?
+    let game: String?
+    let sortOrder: Int
+
+    private enum CodingKeys: String, CodingKey {
+        case packageID
+        case name
+        case description
+        case icon
+        case game
+        case sortOrder
+    }
+}
+
+struct ContentCategoryDescriptor: Codable, Equatable, Hashable, Identifiable {
+    let id: String
+    let name: String
+    let icon: String
+    let parentId: String?
+    let sortOrder: Int
+    let functions: [ContentCategoryFunctionDescriptor]
+    let subcategories: [ContentCategoryDescriptor]
+
+    var isSubcategory: Bool { parentId != nil }
+}
+
+struct ContentCategoriesResponse: Codable, Equatable {
+    let catalog: String
+    let gameId: String?
+    let directFunctions: [ContentCategoryFunctionDescriptor]
+    let categories: [ContentCategoryDescriptor]
+}
+
 struct ContentReleaseManifest: Codable, Identifiable, Equatable {
     let product: String
     let releaseID: String
