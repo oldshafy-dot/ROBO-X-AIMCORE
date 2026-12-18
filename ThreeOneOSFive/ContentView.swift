@@ -150,24 +150,18 @@ struct ContentView: View {
         .onChange(of: scenePhase) { phase in
             guard phase == .active else { return }
             Task {
-                await loadCategoriesImmediately()
+                await preloadCategoriesForAppPicker()
                 await contentUpdates.checkForUpdates(session: licenseSession, store: store)
             }
         }
-        .onChange(of: availableGames) { games in
-            guard selectedGameID == nil, let firstGame = games.first else { return }
-            selectedGameID = firstGame.id
-        }
         .task(id: selectedGame?.bundleID) {
-            await loadCategoriesImmediately()
+            guard let game = selectedGame else { return }
+            await contentUpdates.refreshCategories(for: game, session: licenseSession)
         }
         .task {
-            // Select the first available app immediately so its categories can load
-            // while the update check/download runs in the background.
-            if selectedGameID == nil, let firstGame = availableGames.first {
-                selectedGameID = firstGame.id
-            }
-            await loadCategoriesImmediately()
+            // Keep the app picker visible on startup. Preload the first app's
+            // categories without automatically opening Free Fire.
+            await preloadCategoriesForAppPicker()
 
             // Fetch the dashboard notice only after the license gate has opened.
             await licenseSession.fetchLoginNotice()
@@ -176,9 +170,9 @@ struct ContentView: View {
         }
     }
 
-    private func loadCategoriesImmediately() async {
-        guard let game = selectedGame else { return }
-        await contentUpdates.refreshCategories(for: game, session: licenseSession)
+    private func preloadCategoriesForAppPicker() async {
+        guard selectedGameID == nil, let firstGame = availableGames.first else { return }
+        await contentUpdates.refreshCategories(for: firstGame, session: licenseSession)
     }
 
     private func pageScroll<Content: View>(_ content: Content) -> some View {
