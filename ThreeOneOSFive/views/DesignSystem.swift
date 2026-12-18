@@ -546,9 +546,13 @@ struct VitaProfileCard<Content: View>: View {
             content
         }
         .background(
-            Color.white.opacity(0.06),
+            AppTheme.card,
             in: RoundedRectangle(cornerRadius: 24, style: .continuous)
         )
+        .overlay {
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .stroke(AppTheme.hairline, lineWidth: 0.5)
+        }
     }
 }
 
