@@ -361,40 +361,33 @@ struct ContentView: View {
         }
 
         return AnyView(
-            LazyVGrid(
-                columns: [
-                    GridItem(.flexible(), spacing: 12),
-                    GridItem(.flexible(), spacing: 12)
-                ],
-                spacing: 12
-            ) {
+            LazyVStack(spacing: 10) {
                 ForEach(categories) { category in
                     Button {
                         selectedCategoryID = category.parentId == nil ? category.id : selectedCategoryID
                         selectedSubcategoryID = category.parentId == nil ? nil : category.id
                     } label: {
-                        VStack(spacing: 10) {
-                            categoryIcon(category.icon, size: 58)
+                        HStack(spacing: 14) {
+                            categoryIcon(category.icon, size: 52)
 
                             Text(category.name)
-                                .font(.system(size: 14, weight: .bold))
+                                .font(.system(size: 16, weight: .bold))
                                 .foregroundStyle(AppTheme.primaryText)
-                                .lineLimit(2)
-                                .multilineTextAlignment(.center)
-                                .frame(maxWidth: .infinity)
+                                .lineLimit(1)
+                                .frame(maxWidth: .infinity, alignment: .leading)
 
                             Image(systemName: "chevron.right")
-                                .font(.system(size: 11, weight: .bold))
+                                .font(.system(size: 12, weight: .bold))
                                 .foregroundStyle(AppTheme.secondaryText)
                         }
-                        .frame(maxWidth: .infinity, minHeight: 122)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 14)
-                        .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                        .frame(maxWidth: .infinity, minHeight: 82)
+                        .padding(.horizontal, 14)
+                        .background(Color.clear)
                         .overlay {
-                            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                            RoundedRectangle(cornerRadius: 16, style: .continuous)
                                 .strokeBorder(AppTheme.hairline, lineWidth: 0.5)
                         }
+                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     }
                     .buttonStyle(.plain)
                 }
