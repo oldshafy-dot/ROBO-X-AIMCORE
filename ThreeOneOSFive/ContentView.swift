@@ -16,7 +16,6 @@ struct ContentView: View {
     @State private var selectedSubcategoryID: String?
     @State private var pendingPatchID: UUID?
     @State private var pendingOpen: Bool?
-    @State private var showSettings = false
     @State private var showOnlineNotice = false
     @AppStorage(AppTheme.accentStorageKey) private var accentHex = AppTheme.defaultAccentHex
     @AppStorage(AppTheme.appearanceStorageKey) private var appearance = AppTheme.defaultAppearance
@@ -94,6 +93,13 @@ struct ContentView: View {
                 .allowsHitTesting(tab == .info)
                 .accessibilityHidden(tab != .info)
 
+            SettingsView()
+                .environmentObject(appState)
+                .opacity(tab == .settings ? 1 : 0)
+                .allowsHitTesting(tab == .settings)
+                .accessibilityHidden(tab != .settings)
+                .zIndex(tab == .settings ? 2 : 0)
+
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VitaLiquidTabBar(selection: $tab)
@@ -113,17 +119,7 @@ struct ContentView: View {
         }
         .animation(.easeInOut(duration: 0.22), value: showOnlineNotice)
         .tint(AppTheme.accent)
-        .onChange(of: tab) { value in
-            if value == .settings {
-                showSettings = true
-                tab = .info
-            }
-        }
-.preferredColorScheme(appearance == "light" ? .light : .dark)
-        .sheet(isPresented: $showSettings) {
-            SettingsView()
-                .environmentObject(appState)
-        }
+        .preferredColorScheme(appearance == "light" ? .light : .dark)
         .alert(
             "Robo iOS",
             isPresented: Binding(
@@ -288,18 +284,6 @@ struct ContentView: View {
                                 .foregroundStyle(AppTheme.accent)
                         }
                         Spacer()
-                        Button {
-                            showSettings = true
-                        } label: {
-                            Image(systemName: "gearshape.fill")
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundStyle(AppTheme.accent)
-                                .frame(width: 34, height: 34)
-                                .background(AppTheme.accent.opacity(0.12), in: Circle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(language.text("common.settings"))
-
                         Button(language.text("common.change")) {
                             selectedGameID = nil
                             selectedCategoryID = nil
