@@ -202,7 +202,22 @@ struct VitaTitleWordmark: View {
             }
         }
         .frame(maxWidth: maxWidth, alignment: alignment)
-        .accessibilityLabel("SIFUx CORE. Play beyond limits.")
+        .accessibilityLabel("Robo iOS. Play Beyond Limit.")
+    }
+}
+
+struct AppLogoVideo: View {
+    var size: CGFloat = 76
+
+    var body: some View {
+        VitaBannerVideo(isPlaying: true, resourceName: "AppLogo")
+            .frame(width: size, height: size)
+            .clipShape(RoundedRectangle(cornerRadius: size * 0.22, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: size * 0.22, style: .continuous)
+                    .stroke(Color.white.opacity(0.12), lineWidth: 0.5)
+            }
+            .accessibilityLabel("Robo iOS logo")
     }
 }
 
