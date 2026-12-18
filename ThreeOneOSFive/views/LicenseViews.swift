@@ -510,17 +510,17 @@ struct RequiredContentUpdateView: View {
         } label: {
             HStack(spacing: 10) {
                 if updates.isInstalling {
-                    ProgressView().tint(.white)
+                    ProgressView() .tint(.black)
                 } else {
                     Image(systemName: "square.and.arrow.down")
                 }
                 Text(updates.isInstalling ? language.text("license.installing") : language.text("license.download_install"))
             }
             .font(.system(size: 17, weight: .semibold))
-            .foregroundStyle(.white)
+            .foregroundStyle(.black)
             .frame(maxWidth: .infinity)
             .frame(minHeight: 56)
-            .background(AppTheme.accent, in: Capsule())
+            .background(Color.white, in: Capsule())
         }
         .buttonStyle(.plain)
         .disabled(updates.isInstalling)
