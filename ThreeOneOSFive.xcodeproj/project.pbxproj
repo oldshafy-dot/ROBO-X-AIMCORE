@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+        VTVID15 /* background.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = VTVID16; };
 		3105A200 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105A020; };
 		3105A201 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105A021; };
 		3105A203 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105A023; };
@@ -94,6 +95,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+        VTVID16 /* background.mp4 */ = {isa = PBXFileReference; lastKnownFileType = video.mp4; path = "Resources/background.mp4"; sourceTree = "<group>"; };
 		3105A010 /* roboios.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "roboios.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		3105A020 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		3105A021 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -428,6 +430,7 @@
 				VTVID12,
 				VTVID13,
 				VTVID14,
+                VTVID15,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
