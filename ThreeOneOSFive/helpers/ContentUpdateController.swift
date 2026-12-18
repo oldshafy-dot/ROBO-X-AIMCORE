@@ -108,6 +108,7 @@ final class ContentUpdateController: ObservableObject {
     @Published private(set) var lastInstalledVersion: String?
     @Published private(set) var games: [ContentGameDescriptor]
     @Published private(set) var categories: [ContentCategoryDescriptor] = []
+    @Published private(set) var directFunctionIDs: Set<String> = []
     @Published private(set) var hasVerifiedPolicy = false
     @Published private(set) var integrityCompromised = false
 
@@ -198,9 +199,11 @@ final class ContentUpdateController: ObservableObject {
             let response = try await session.fetchCategories(bundleID: game.bundleID)
             guard !Task.isCancelled else { return }
             categories = response.categories
+            directFunctionIDs = Set(response.directFunctions.map { $0.packageID.lowercased() })
         } catch {
             if !Task.isCancelled {
                 categories = []
+                directFunctionIDs = []
                 log("content: categories request failed")
             }
         }
