@@ -96,6 +96,10 @@ private struct AppLaunchLoadingView: View {
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
+            VitaBannerVideo(isPlaying: true, resourceName: "background")
+                .ignoresSafeArea()
+                .scaleEffect(1.04)
+            Color.black.opacity(0.16).ignoresSafeArea()
             FallingStarsBackground()
             VStack(spacing: 0) {
                 Text("Robo iOS")
@@ -191,28 +195,21 @@ struct LicenseActivationView: View {
     }
 
     private var header: some View {
-        VStack(spacing: 12) {
-            Image("ActivationHeroLogo")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 142, height: 142)
-                .scaleEffect(brandingPulse ? 1.025 : 0.985)
-                .offset(y: brandingPulse ? -3 : 3)
+        VStack(spacing: 14) {
+            AppLogoVideo(size: 108)
+                .scaleEffect(brandingPulse ? 1.02 : 0.98)
                 .shadow(
-                    color: AppTheme.accent.opacity(brandingPulse ? 0.78 : 0.38),
-                    radius: brandingPulse ? 24 : 12
+                    color: AppTheme.accent.opacity(brandingPulse ? 0.55 : 0.28),
+                    radius: brandingPulse ? 20 : 10
                 )
-                .accessibilityLabel("Robo iOS app logo")
 
-            Image("ActivationWordmark")
-                .resizable()
-                .scaledToFit()
-                .frame(maxWidth: 360)
-                .shadow(
-                    color: AppTheme.accent.opacity(brandingPulse ? 0.58 : 0.28),
-                    radius: brandingPulse ? 18 : 8
-                )
-                .accessibilityLabel("Robo iOS")
+            Text("Robo iOS")
+                .font(.system(size: 30, weight: .heavy))
+                .foregroundStyle(Color.white)
+
+            Text("Play Beyond Limit")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(Color.white.opacity(0.72))
         }
         .frame(maxWidth: .infinity)
         .onAppear {
@@ -408,13 +405,17 @@ struct RequiredContentUpdateView: View {
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
+            VitaBannerVideo(isPlaying: true, resourceName: "background")
+                .ignoresSafeArea()
+                .scaleEffect(1.04)
+            Color.black.opacity(0.16).ignoresSafeArea()
             FallingStarsBackground()
             GeometryReader { geometry in
                 ScrollView {
                     VStack(spacing: 36) {
                         Spacer(minLength: 48)
                         Text("Robo iOS")
-                            .font(.system(size: 22, weight: .bold))
+                            .font(.system(size: 30, weight: .heavy))
                             .foregroundStyle(Color.white)
                         releaseNotes
                         if let error = updates.errorMessage {
