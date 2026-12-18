@@ -650,7 +650,8 @@ final class VitaBannerPlayerView: UIView {
 
     func load() {
         guard player == nil,
-              let url = Bundle.main.url(forResource: resourceName, withExtension: "mov")
+              let url = Bundle.main.url(forResource: resourceName, withExtension: "mp4")
+              ?? Bundle.main.url(forResource: resourceName, withExtension: "mov")
               ?? Bundle.main.url(forResource: "banner", withExtension: "mov") else {
             backgroundColor = .black
             return
@@ -662,9 +663,8 @@ final class VitaBannerPlayerView: UIView {
         let queue = AVQueuePlayer(items: [])
         queue.automaticallyWaitsToMinimizeStalling = false
         queue.actionAtItemEnd = .none
-        // Keep banner videos silent; the app has no background music.
-        queue.isMuted = true
-        queue.volume = 0
+        queue.isMuted = false
+        queue.volume = 1
 
         looper = AVPlayerLooper(player: queue, templateItem: item)
         player = queue
@@ -679,8 +679,8 @@ final class VitaBannerPlayerView: UIView {
 
         if playing {
             playerLayerView.player = player
-            player?.isMuted = true
-            player?.volume = 0
+            player?.isMuted = false
+            player?.volume = 1
             player?.play()
         } else {
             player?.pause()
