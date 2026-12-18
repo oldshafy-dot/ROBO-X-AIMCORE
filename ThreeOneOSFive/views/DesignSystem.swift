@@ -6,7 +6,7 @@ enum AppTheme {
     static let accentStorageKey = "roboAccentHex"
     static let streamerModeStorageKey = "roboStreamerMode"
     static let appearanceStorageKey = "roboAppearance"
-    static let defaultAccentHex = "#F53331"
+    static let defaultAccentHex = "#F2F2F2"
     static let defaultAppearance = "dark"
 
     static var accent: Color {
