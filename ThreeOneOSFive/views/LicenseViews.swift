@@ -148,14 +148,14 @@ struct LicenseActivationView: View {
                     Button {
                         showSettings = true
                     } label: {
-                        Image(systemName: "gearshape.fill")
+                        Image(systemName: "globe")
                             .font(.system(size: 16, weight: .semibold))
                             .foregroundStyle(AppTheme.accent)
                             .frame(width: 38, height: 38)
                             .background(AppTheme.accent.opacity(0.12), in: Circle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(language.text("common.settings"))
+                    .accessibilityLabel(language.text("settings.language"))
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 8)
@@ -200,18 +200,12 @@ struct LicenseActivationView: View {
 
     private var header: some View {
         VStack(spacing: 14) {
-            AppLogoVideo(size: 108)
-                .scaleEffect(brandingPulse ? 1.02 : 0.98)
-                .shadow(
-                    color: AppTheme.accent.opacity(brandingPulse ? 0.55 : 0.28),
-                    radius: brandingPulse ? 20 : 10
-                )
-
-            Text("Robo iOS")
-                .font(.system(size: 30, weight: .heavy))
+            Text("ROBO IOS")
+                .font(.system(size: 34, weight: .heavy))
+                .tracking(1.0)
                 .foregroundStyle(Color.white)
 
-            Text("Play Beyond Limit")
+            Text("Secured Access")
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(Color.white.opacity(0.72))
         }
@@ -277,6 +271,12 @@ struct LicenseActivationView: View {
             .disabled(session.isWorking || licenseKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             .opacity(licenseKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0.55 : 1)
             .padding(.top, 10)
+
+            Text("No key? Contact your seller.")
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(Color.white.opacity(0.62))
+                .frame(maxWidth: .infinity, alignment: .center)
+                .padding(.top, 4)
         }
     }
 }
