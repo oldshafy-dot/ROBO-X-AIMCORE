@@ -137,6 +137,10 @@ struct LicenseActivationView: View {
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
+            VitaBannerVideo(isPlaying: true, resourceName: "background")
+                .ignoresSafeArea()
+                .scaleEffect(1.04)
+            Color.black.opacity(0.16).ignoresSafeArea()
             FallingStarsBackground()
             VStack(spacing: 0) {
                 HStack {
@@ -298,6 +302,11 @@ struct LicenseBlockedView: View {
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
+            VitaBannerVideo(isPlaying: true, resourceName: "background")
+                .ignoresSafeArea()
+                .scaleEffect(1.04)
+            Color.black.opacity(0.16).ignoresSafeArea()
+            FallingStarsBackground()
             VStack(spacing: 0) {
                 Spacer(minLength: 44)
                 Text("MAINTENANCE")
