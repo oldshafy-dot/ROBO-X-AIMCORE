@@ -99,7 +99,7 @@ private struct AppLaunchLoadingView: View {
             Color.black.ignoresSafeArea()
             FallingStarsBackground()
             VStack(spacing: 0) {
-                Text("SIFUx CORE")
+                Text("Robo iOS")
                     .font(.system(size: 22, weight: .bold))
                     .foregroundStyle(Color.white)
                     .frame(maxWidth: .infinity)
@@ -159,30 +159,6 @@ struct LicenseActivationView: View {
                         header
                         form
                             .padding(.top, 24)
-                        VStack(spacing: 8) {
-                            Text("For setup or login issues, contact your seller or reseller.")
-                                .font(.system(size: 13, weight: .medium))
-                                .foregroundStyle(AppTheme.secondaryText)
-                                .multilineTextAlignment(.center)
-                                .fixedSize(horizontal: false, vertical: true)
-                            if let contact = session.activationContact, let url = contact.telegramURL {
-                                Link(destination: url) {
-                                    HStack(spacing: 8) {
-                                        Image(systemName: "paperplane.fill")
-                                        Text(contact.label)
-                                        if !contact.displayName.isEmpty {
-                                            Text(contact.displayName).foregroundStyle(AppTheme.secondaryText)
-                                        }
-                                    }
-                                    .font(.system(size: 14, weight: .semibold))
-                                    .foregroundStyle(AppTheme.accent)
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 12)
-                                    .background(Color.white.opacity(0.06), in: Capsule())
-                                }
-                            }
-                        }
-                        .padding(.top, 22)
                         if let error = session.errorMessage {
                             Label(language.licenseMessage(error), systemImage: "exclamationmark.triangle.fill")
                                 .font(.system(size: 14))
@@ -289,17 +265,7 @@ struct LicenseActivationView: View {
 
             Button {
                 Task {
-                    let shouldOpenTelegram = await session.beginActivation(licenseKey: licenseKey)
-                    if shouldOpenTelegram,
-                       var components = URLComponents(string: "https://t.me/SIFU_IOS") {
-                        components.queryItems = [
-                            URLQueryItem(name: "text", value: "Hey brother, I have an issue. Please help me fix it.")
-                        ]
-                        if let telegramURL = components.url {
-                            openURL(telegramURL)
-                        }
-                    }
-                    if session.state == .authenticated {
+                    _ = await session.beginActivation(licenseKey: licenseKey)\n                    if session.state == .authenticated {
                         licenseKey = ""
                     }
                 }
@@ -505,7 +471,7 @@ struct RequiredContentUpdateView: View {
                 ScrollView {
                     VStack(spacing: 36) {
                         Spacer(minLength: 48)
-                        Text("SIFUx CORE")
+                        Text("Robo iOS")
                             .font(.system(size: 22, weight: .bold))
                             .foregroundStyle(Color.white)
                         releaseNotes
