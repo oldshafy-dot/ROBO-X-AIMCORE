@@ -361,28 +361,40 @@ struct ContentView: View {
         }
 
         return AnyView(
-            LazyVStack(spacing: 12) {
+            LazyVGrid(
+                columns: [
+                    GridItem(.flexible(), spacing: 12),
+                    GridItem(.flexible(), spacing: 12)
+                ],
+                spacing: 12
+            ) {
                 ForEach(categories) { category in
                     Button {
                         selectedCategoryID = category.parentId == nil ? category.id : selectedCategoryID
                         selectedSubcategoryID = category.parentId == nil ? nil : category.id
                     } label: {
-                        HStack(spacing: 16) {
-                            categoryIcon(category.icon, size: 68)
+                        VStack(spacing: 10) {
+                            categoryIcon(category.icon, size: 58)
+
                             Text(category.name)
-                                .font(.system(size: 16, weight: .bold))
+                                .font(.system(size: 14, weight: .bold))
                                 .foregroundStyle(AppTheme.primaryText)
                                 .lineLimit(2)
-                                .multilineTextAlignment(.leading)
-                            Spacer(minLength: 8)
+                                .multilineTextAlignment(.center)
+                                .frame(maxWidth: .infinity)
+
                             Image(systemName: "chevron.right")
-                                .font(.system(size: 14, weight: .bold))
+                                .font(.system(size: 11, weight: .bold))
                                 .foregroundStyle(AppTheme.secondaryText)
                         }
-                        .frame(maxWidth: .infinity, minHeight: 96, alignment: .leading)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 12)
+                        .frame(maxWidth: .infinity, minHeight: 122)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 14)
                         .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                .strokeBorder(AppTheme.hairline, lineWidth: 0.5)
+                        }
                     }
                     .buttonStyle(.plain)
                 }
