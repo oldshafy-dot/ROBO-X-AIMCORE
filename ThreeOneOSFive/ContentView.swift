@@ -21,6 +21,7 @@ struct ContentView: View {
     @AppStorage(AppTheme.appearanceStorageKey) private var appearance = AppTheme.defaultAppearance
     @State private var profileCountdownNow = Date()
     @State private var showSignOutConfirmation = false
+    @State private var showResetConfirmation = false
 
     private var busy: Bool { store.isBusy || controller.isWorking }
     private var items: [PatchLibraryItem] { store.items }
@@ -699,7 +700,7 @@ struct ContentView: View {
             }
 
             Button {
-                Task { try? await licenseSession.resetDevice() }
+                showResetConfirmation = true
             } label: {
                 HStack(spacing: 12) {
                     VitaProfileIcon(systemName: "arrow.triangle.2.circlepath", tint: AppTheme.accent)
@@ -718,6 +719,18 @@ struct ContentView: View {
                 )
             }
             .buttonStyle(.plain)
+            .confirmationDialog(
+                "Reset Device?",
+                isPresented: $showResetConfirmation,
+                titleVisibility: .visible
+            ) {
+                Button("Reset Device", role: .destructive) {
+                    Task { try? await licenseSession.resetDevice() }
+                }
+                Button("Cancel", role: .cancel) { }
+            } message: {
+                Text("This removes the current device binding so this key can be bound to another device.")
+            }
 
             Text("Resetting removes the current device binding. You can bind this key to another device afterward.")
                 .font(.system(size: 11, weight: .medium))
@@ -926,9 +939,9 @@ private struct OnlineNoticePopup: View {
                     Button(action: onDismiss) {
                         Image(systemName: "xmark")
                             .font(.system(size: 17, weight: .semibold))
-                            .foregroundStyle(Color.black.opacity(0.55))
+                            .foregroundStyle(.white)
                             .frame(width: 42, height: 42)
-                            .background(Color.black.opacity(0.06), in: Circle())
+                            .background(Color.white.opacity(0.10), in: Circle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Close notice")
@@ -936,21 +949,21 @@ private struct OnlineNoticePopup: View {
                 .padding(.top, 18)
                 .padding(.horizontal, 18)
 
-                Text("Open Bot")
+                Text("Login Notice")
                     .font(.system(size: 27, weight: .bold))
-                    .foregroundStyle(Color.black.opacity(0.92))
+                    .foregroundStyle(.white)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 22)
                     .padding(.top, 2)
                     .padding(.bottom, 18)
 
                 Rectangle()
-                    .fill(Color.black.opacity(0.08))
+                    .fill(Color.white.opacity(0.12))
                     .frame(height: 1)
 
                 Text(notice.message)
                     .font(.system(size: 16, weight: .regular))
-                    .foregroundStyle(Color.black.opacity(0.58))
+                    .foregroundStyle(Color.white.opacity(0.82))
                     .multilineTextAlignment(.center)
                     .lineSpacing(3)
                     .fixedSize(horizontal: false, vertical: true)
@@ -958,7 +971,7 @@ private struct OnlineNoticePopup: View {
                     .padding(.vertical, 24)
 
                 Rectangle()
-                    .fill(Color.black.opacity(0.08))
+                    .fill(Color.white.opacity(0.12))
                     .frame(height: 1)
 
                 Button {
@@ -967,31 +980,28 @@ private struct OnlineNoticePopup: View {
                     }
                     onDismiss()
                 } label: {
-                    Text("Open Bot")
-                        .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(Color.white)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 54)
-                        .background(Color(red: 0.12, green: 0.12, blue: 0.14), in: Capsule())
+                    HStack(spacing: 8) {
+                        Image(systemName: "arrow.up.right.square")
+                        Text("Open Board")
+                    }
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(.black)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 54)
+                    .background(Color.white, in: Capsule())
                 }
                 .buttonStyle(.plain)
                 .padding(.horizontal, 22)
                 .padding(.vertical, 18)
-                .accessibilityHint("Opens the bot link configured in the dashboard")
+                .accessibilityHint("Opens the board link configured in the dashboard")
             }
             .frame(maxWidth: 360)
-            .background(Color.white.opacity(0.96), in: RoundedRectangle(cornerRadius: 30, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: 30, style: .continuous)
-                    .stroke(Color.white.opacity(0.9), lineWidth: 1)
-            }
-            .shadow(color: .black.opacity(0.18), radius: 28, y: 12)
+            .background(Color.clear)
             .padding(.horizontal, 28)
         }
         .accessibilityAddTraits(.isModal)
     }
 }
-
 
 private func clean(_ value: String?) -> String? {
     guard let value = value?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty else { return nil }
