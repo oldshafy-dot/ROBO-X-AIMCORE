@@ -257,14 +257,14 @@ struct LicenseActivationView: View {
                 HStack(spacing: 8) {
                     if session.isWorking {
                         ProgressView()
-                            .tint(.white)
+                            .tint(.black)
                     } else {
                         Image(systemName: "key.fill")
                     }
                     Text(session.isWorking ? language.text("license.activating") : language.text("license.activate"))
                 }
                 .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(Color.black)
                 .frame(maxWidth: .infinity)
                 .frame(height: 56)
                 .background(AppTheme.accent, in: Capsule())
