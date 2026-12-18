@@ -626,25 +626,27 @@ struct VitaLiquidTabBar: View {
 }
 
 struct VitaBannerVideo: UIViewRepresentable, Equatable {
+    @Environment(\\.scenePhase) private var scenePhase
     var isPlaying: Bool
     var resourceName: String = "banner"
 
     func makeUIView(context: Context) -> VitaBannerPlayerView {
         let view = VitaBannerPlayerView(resourceName: resourceName)
+        let shouldPlay = isPlaying && scenePhase == .active
         if ProcessInfo.processInfo.operatingSystemVersion.majorVersion < 17 {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
                 view.load()
-                view.setPlaying(isPlaying)
+                view.setPlaying(shouldPlay)
             }
         } else {
             view.load()
-            view.setPlaying(isPlaying)
+            view.setPlaying(shouldPlay)
         }
         return view
     }
 
     func updateUIView(_ uiView: VitaBannerPlayerView, context: Context) {
-        uiView.setPlaying(isPlaying)
+        uiView.setPlaying(isPlaying && scenePhase == .active)
     }
 }
 
