@@ -113,6 +113,12 @@ struct ContentView: View {
         }
         .animation(.easeInOut(duration: 0.22), value: showOnlineNotice)
         .tint(AppTheme.accent)
+        .onChange(of: tab) { value in
+            if value == .settings {
+                showSettings = true
+                tab = .info
+            }
+        }
 .preferredColorScheme(appearance == "light" ? .light : .dark)
         .sheet(isPresented: $showSettings) {
             SettingsView()
@@ -195,17 +201,6 @@ struct ContentView: View {
                     .font(.system(size: 22, weight: .bold))
                     .foregroundStyle(AppTheme.primaryText)
                 Spacer()
-                Button {
-                    showSettings = true
-                } label: {
-                    Image(systemName: "gearshape.fill")
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(AppTheme.accent)
-                        .frame(width: 34, height: 34)
-                        .background(AppTheme.accent.opacity(0.12), in: Circle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(language.text("common.settings"))
             }
             .padding(.bottom, 10)
 
@@ -628,27 +623,16 @@ struct ContentView: View {
     private var profilePage: some View {
         VStack(alignment: .leading, spacing: 22) {
             HStack(spacing: 14) {
-                AppLogo(size: 52)
+                AppLogoVideo(size: 76)
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Robo iOS")
-                        .font(.system(size: 22, weight: .bold))
+                        .font(.system(size: 28, weight: .heavy))
                         .foregroundStyle(AppTheme.primaryText)
-                    Text(language.text("common.play_beyond_limits"))
-                        .font(.system(size: 13))
+                    Text("Play Beyond Limit")
+                        .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(AppTheme.secondaryText)
                 }
                 Spacer(minLength: 0)
-                Button {
-                    showSettings = true
-                } label: {
-                    Image(systemName: "gearshape.fill")
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(AppTheme.accent)
-                        .frame(width: 34, height: 34)
-                        .background(AppTheme.accent.opacity(0.12), in: Circle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(language.text("common.settings"))
             }
 
             profileSection(language.text("common.device")) {
@@ -790,8 +774,8 @@ struct ContentView: View {
                     Text("Robo iOS")
                         .font(.system(size: 22, weight: .bold))
                         .foregroundStyle(AppTheme.primaryText)
-                    Text(language.text("common.play_beyond_limits").uppercased())
-                        .font(.system(size: 10, weight: .semibold))
+                    Text("PLAY BEYOND LIMIT")
+                        .font(.system(size: 13, weight: .bold))
                         .tracking(1.2)
                         .foregroundStyle(AppTheme.tertiaryText)
                 }
