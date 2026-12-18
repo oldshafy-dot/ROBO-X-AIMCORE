@@ -600,7 +600,11 @@ struct VitaLiquidTabBar: View {
                     .font(.system(size: 14, weight: .semibold))
                     .symbolRenderingMode(.monochrome)
                     .frame(width: 18, height: 18)
-                Text(language.text(tab == .home ? "common.functions" : "tab.account"))
+                Text(language.text(
+                    tab == .home
+                        ? "common.functions"
+                        : (tab == .info ? "tab.account" : "settings.title")
+                ))
                     .font(.system(size: 12, weight: .bold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -620,7 +624,11 @@ struct VitaLiquidTabBar: View {
         }
         .buttonStyle(.plain)
         .frame(maxWidth: .infinity)
-        .accessibilityLabel(language.text(tab == .home ? "common.functions" : "tab.account"))
+        .accessibilityLabel(language.text(
+            tab == .home
+                ? "common.functions"
+                : (tab == .info ? "tab.account" : "settings.title")
+        ))
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
