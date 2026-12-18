@@ -382,6 +382,7 @@ struct ContentGameIcon: View {
 enum VitaTab: Int, CaseIterable, Hashable {
     case home
     case info
+    case settings
 
     var title: String {
         switch self {
