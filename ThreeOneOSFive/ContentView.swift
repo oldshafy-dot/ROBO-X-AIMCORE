@@ -149,20 +149,36 @@ struct ContentView: View {
         .onChange(of: appState.exploitStatus) { handlePreparationChange($0) }
         .onChange(of: scenePhase) { phase in
             guard phase == .active else { return }
-            Task { await contentUpdates.checkForUpdates(session: licenseSession, store: store) }
-        }
-        .task(id: selectedGame?.bundleID) {
-            if let game = selectedGame {
-                await contentUpdates.refreshCategories(for: game, session: licenseSession)
+            Task {
+                await loadCategoriesImmediately()
+                await contentUpdates.checkForUpdates(session: licenseSession, store: store)
             }
         }
+        .onChange(of: availableGames) { games in
+            guard selectedGameID == nil, let firstGame = games.first else { return }
+            selectedGameID = firstGame.id
+        }
+        .task(id: selectedGame?.bundleID) {
+            await loadCategoriesImmediately()
+        }
         .task {
+            // Select the first available app immediately so its categories can load
+            // while the update check/download runs in the background.
+            if selectedGameID == nil, let firstGame = availableGames.first {
+                selectedGameID = firstGame.id
+            }
+            await loadCategoriesImmediately()
+
             // Fetch the dashboard notice only after the license gate has opened.
-            // A notice configured in the dashboard is shown as a modal on app entry.
             await licenseSession.fetchLoginNotice()
             showOnlineNotice = licenseSession.loginNotice != nil
             await contentUpdates.checkForUpdates(session: licenseSession, store: store)
         }
+    }
+
+    private func loadCategoriesImmediately() async {
+        guard let game = selectedGame else { return }
+        await contentUpdates.refreshCategories(for: game, session: licenseSession)
     }
 
     private func pageScroll<Content: View>(_ content: Content) -> some View {
