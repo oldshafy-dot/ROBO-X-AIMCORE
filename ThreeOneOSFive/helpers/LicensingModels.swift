@@ -312,6 +312,7 @@ struct ContentReleaseManifest: Codable, Identifiable, Equatable {
     let name: String?
     let description: String?
     let required: Bool
+    let categories: ContentCategoriesResponse?
     let packages: [ContentPackageDescriptor]
 
     var id: String { releaseID }
@@ -323,6 +324,7 @@ struct ContentReleaseManifest: Codable, Identifiable, Equatable {
         case name
         case description
         case required
+        case categories
         case packages
     }
 }
