@@ -210,14 +210,26 @@ struct AppLogoVideo: View {
     var size: CGFloat = 76
 
     var body: some View {
-        VitaBannerVideo(isPlaying: true, resourceName: "AppLogo")
-            .frame(width: size, height: size)
-            .clipShape(RoundedRectangle(cornerRadius: size * 0.22, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: size * 0.22, style: .continuous)
-                    .stroke(Color.white.opacity(0.12), lineWidth: 0.5)
+        Group {
+            if let image = UIImage(named: "AppLogo.jpeg") ?? UIImage(named: "AppLogo") {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+            } else {
+                Image(systemName: "bolt.fill")
+                    .font(.system(size: size * 0.34, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(AppTheme.accent)
             }
-            .accessibilityLabel("Robo iOS logo")
+        }
+        .frame(width: size, height: size)
+        .clipShape(RoundedRectangle(cornerRadius: size * 0.22, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: size * 0.22, style: .continuous)
+                .stroke(Color.white.opacity(0.12), lineWidth: 0.5)
+        }
+        .accessibilityLabel("Robo iOS logo")
     }
 }
 
