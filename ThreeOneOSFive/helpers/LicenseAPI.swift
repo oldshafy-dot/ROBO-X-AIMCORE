@@ -364,7 +364,30 @@ final class AccessChannel {
         box: RuntimeBox
     ) async throws -> Response {
         let (data, response) = try await perform(request)
-        let inner = try box.unpack(data, publicKey: configuration.responsePublicKey)
+
+        // Error responses from the dashboard are JSON and may be returned
+        // unwrapped. Do not turn a normal server rejection into a misleading
+        // transport/"could not reach" error just because the success envelope
+        // cannot be unpacked.
+        if let http = response as? HTTPURLResponse,
+           !(200..<300).contains(http.statusCode) {
+            if let serverError = try? decoder.decode(ServerError.self, from: data),
+               let message = serverError.message ?? serverError.error,
+               !message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                try validate(response: response, data: data)
+            }
+        }
+
+        let inner: Data
+        do {
+            inner = try box.unpack(data, publicKey: configuration.responsePublicKey)
+        } catch {
+            // If the response was an ordinary HTTP error, surface the actual
+            // server message rather than masking it as an invalid response.
+            try validate(response: response, data: data)
+            throw LicenseClientError.invalidResponse
+        }
+
         try validate(response: response, data: inner)
         do {
             return try decoder.decode(Response.self, from: inner)
